@@ -1,0 +1,104 @@
+{
+  "contract_version": 1,
+  "batch_id": "local-three-policy-pilot-yp067to6",
+  "config": {
+    "name": "local-three-policy-pilot",
+    "format": "queued",
+    "policy": "wait",
+    "variants": [
+      {
+        "workers": 1,
+        "warehouses": 1,
+        "policy": "wait",
+        "worker_cpus": [
+          2
+        ],
+        "producer_cpu": 0,
+        "cpus": [
+          0,
+          2
+        ],
+        "numa_node": 0
+      },
+      {
+        "workers": 1,
+        "warehouses": 1,
+        "policy": "cooperative",
+        "worker_cpus": [
+          2
+        ],
+        "producer_cpu": 0,
+        "cpus": [
+          0,
+          2
+        ],
+        "numa_node": 0
+      },
+      {
+        "workers": 1,
+        "warehouses": 1,
+        "policy": "linux-signal",
+        "worker_cpus": [
+          2
+        ],
+        "producer_cpu": 0,
+        "cpus": [
+          0,
+          2
+        ],
+        "numa_node": 0
+      }
+    ],
+    "repeats": 3,
+    "phases_s": {
+      "warmup": 2,
+      "measurement": 10,
+      "drain_limit": 10
+    },
+    "timeout_s": 120,
+    "queue": {
+      "first_seed": 1,
+      "interval_us": 1000,
+      "batch_per_worker": 4,
+      "global_capacity_per_worker": 4,
+      "worker_capacity": 4,
+      "q2_variant": "q2_min_stock_v1"
+    },
+    "yield_interval": 64
+  },
+  "created_at_utc": "2026-12-07T17:34:01+00:00",
+  "hostname": "bok",
+  "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+  "slurm_job_id": null,
+  "source_checkout": "/tmp/silo-native-patched",
+  "revisions": {
+    "masstree": {
+      "head": "1150824e6a10a0384ba4bfed6b916ce62f96315f",
+      "tracked_diff_sha256": "74783f4a4c0a0a66152b97ef8a2dfc87a8be710777c6fd6f2fecc353c8d9bfb1",
+      "untracked_paths": []
+    },
+    "silo": {
+      "head": "97d4cb62fc80b46e19719db78eb910a95f9db2da",
+      "tracked_diff_sha256": "06fe9ed016eea82d33a108c869fe3533f57cf8edc9d8c8f1e6d8dea81c222b3e",
+      "untracked_paths": [
+        "scrpt/overhead_controls.cc",
+        "scrpt/prompt_delivery.cc",
+        "scrpt/signal_window_overhead.cc"
+      ]
+    }
+  },
+  "binary_sha256": "528dbd3c28773b53178880dcab7073bb2e1f403742541abf7fcea30904bff0e4",
+  "build_info": "GCC 13.3.0 O1, BDB=0, WORKER_CONTEXTS=1; exploratory local pilot",
+  "tool_sha256": "aa84e6a43543b67c9d337c0a3b0b227745d12f712f14a306f9f2a6b583afe107",
+  "run_ids": [
+    "local-three-policy-pilot-yp067to6-r1-v1",
+    "local-three-policy-pilot-yp067to6-r1-v2",
+    "local-three-policy-pilot-yp067to6-r1-v3",
+    "local-three-policy-pilot-yp067to6-r2-v3",
+    "local-three-policy-pilot-yp067to6-r2-v2",
+    "local-three-policy-pilot-yp067to6-r2-v1",
+    "local-three-policy-pilot-yp067to6-r3-v1",
+    "local-three-policy-pilot-yp067to6-r3-v2",
+    "local-three-policy-pilot-yp067to6-r3-v3"
+  ]
+}

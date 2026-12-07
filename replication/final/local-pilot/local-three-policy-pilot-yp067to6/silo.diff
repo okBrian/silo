@@ -1,0 +1,530 @@
+diff --git a/Makefile b/Makefile
+index 3bfb4e3..d4d93c7 100644
+--- a/Makefile
++++ b/Makefile
+@@ -13,6 +13,8 @@ WORKER_CONTEXTS ?= 0
+ USE_MALLOC_MODE ?= 1
+ 
+ MYSQL ?= 1
++BDB ?= 1
++OPTFLAGS ?= -Werror -O2 -funroll-loops -fno-omit-frame-pointer
+ MYSQL_SHARE_DIR ?= /x/stephentu/mysql-5.5.29/build/sql/share
+ 
+ # Available modes
+@@ -81,7 +83,7 @@ CXXFLAGS += -MD -Ithird-party/lz4 -DCONFIG_H=\"$(CONFIG_H)\"
+ ifeq ($(DEBUG_S),1)
+         CXXFLAGS += -fno-omit-frame-pointer -DDEBUG
+ else
+-        CXXFLAGS += -Werror -O2 -funroll-loops -fno-omit-frame-pointer
++        CXXFLAGS += $(OPTFLAGS)
+ endif
+ ifeq ($(CHECK_INVARIANTS_S),1)
+ 	CXXFLAGS += -DCHECK_INVARIANTS
+@@ -155,10 +157,14 @@ OBJFILES := $(patsubst %.cc, $(O)/%.o, $(SRCFILES))
+ MASSTREE_OBJFILES := $(patsubst masstree/%.cc, $(O)/%.o, $(MASSTREE_SRCFILES))
+ 
+ BENCH_CXXFLAGS := $(CXXFLAGS)
+-BENCH_LDFLAGS := $(LDFLAGS) -ldb_cxx -lz -lrt -lcrypt -laio -ldl -lssl -lcrypto
+-
+-BENCH_SRCFILES = benchmarks/bdb_wrapper.cc \
+-	benchmarks/bench.cc \
++BENCH_LDFLAGS := $(LDFLAGS)
++ifeq ($(strip $(BDB)),1)
++BENCH_LDFLAGS += -ldb_cxx -lz -lrt -lcrypt -laio -ldl -lssl -lcrypto
++BENCH_SRCFILES = benchmarks/bdb_wrapper.cc
++else
++BENCH_CXXFLAGS += -DNO_BDB
++endif
++BENCH_SRCFILES += benchmarks/bench.cc \
+ 	benchmarks/request_driver.cc \
+ 	benchmarks/encstress.cc \
+ 	benchmarks/bid.cc \
+@@ -219,6 +225,32 @@ $(O)/test: $(O)/test.o $(OBJFILES) $(MASSTREE_OBJFILES) third-party/lz4/liblz4.s
+ 	$(CXX) -o $(O)/test $^ $(LDFLAGS) $(LZ4LDFLAGS)
+ 
+ ifeq ($(strip $(WORKER_CONTEXTS)),1)
++.PHONY: signal_window_overhead
++signal_window_overhead: $(O)/scrpt/signal_window_overhead
++
++$(O)/scrpt/signal_window_overhead.o: scrpt/signal_window_overhead.cc $(O)/buildstamp $(OBJDEP)
++	@mkdir -p $(@D)
++	$(CXX) $(CXXFLAGS) -DSILO_MEASURE_SIGNAL_TIMESTAMPS -c $< -o $@
++
++$(O)/scrpt/signal_backend_measure.o: benchmarks/signal_backend.cc $(O)/buildstamp $(OBJDEP)
++	@mkdir -p $(@D)
++	$(CXX) $(CXXFLAGS) -DSILO_MEASURE_SIGNAL_TIMESTAMPS -c $< -o $@
++
++$(O)/scrpt/signal_window_overhead: $(O)/scrpt/signal_window_overhead.o $(O)/scrpt/signal_backend_measure.o $(O)/benchmarks/worker_context.o
++	$(CXX) -o $@ $^ $(LDFLAGS)
++
++.PHONY: prompt_delivery
++prompt_delivery: $(O)/scrpt/prompt_delivery
++
++$(O)/scrpt/prompt_delivery: $(O)/scrpt/prompt_delivery.o
++	$(CXX) -o $@ $^ $(LDFLAGS)
++
++.PHONY: overhead_controls
++overhead_controls: $(O)/scrpt/overhead_controls
++
++$(O)/scrpt/overhead_controls: $(O)/scrpt/overhead_controls.o $(O)/benchmarks/worker_context.o $(O)/benchmarks/signal_backend.o
++	$(CXX) -o $@ $^ $(LDFLAGS)
++
+ .PHONY: silo_context_test
+ silo_context_test: $(O)/replication/tests/silo_context_test
+ 
+@@ -283,12 +315,12 @@ ifeq ($(MASSTREE_S),1)
+ UPDATE_MASSTREE := $(shell cd ./`git rev-parse --show-cdup` && cur=`git submodule status --cached masstree | head -c 41 | tail -c +2` && if test -z `cd masstree; git rev-list -n1 $$cur^..HEAD 2>/dev/null`; then (echo Updating masstree... 1>&2; cd masstree; git checkout -f master >/dev/null; git pull; cd ..; git submodule update masstree); fi)
+ endif
+ 
+-ifneq ($(strip $(DEBUG_S).$(CHECK_INVARIANTS_S).$(EVENT_COUNTERS_S)),$(strip $(DEP_MAIN_CONFIG)))
+-DEP_MAIN_CONFIG := $(shell mkdir -p $(O); echo >$(O)/buildstamp; echo "DEP_MAIN_CONFIG:=$(DEBUG_S).$(CHECK_INVARIANTS_S).$(EVENT_COUNTERS_S)" >$(O)/_main_config.d)
++ifneq ($(strip $(DEBUG_S).$(CHECK_INVARIANTS_S).$(EVENT_COUNTERS_S).$(OPTFLAGS)),$(strip $(DEP_MAIN_CONFIG)))
++DEP_MAIN_CONFIG := $(shell mkdir -p $(O); echo >$(O)/buildstamp; echo "DEP_MAIN_CONFIG:=$(DEBUG_S).$(CHECK_INVARIANTS_S).$(EVENT_COUNTERS_S).$(OPTFLAGS)" >$(O)/_main_config.d)
+ endif
+ 
+-ifneq ($(strip $(MYSQL_S)),$(strip $(DEP_BENCH_CONFIG)))
+-DEP_BENCH_CONFIG := $(shell mkdir -p $(O); echo >$(O)/buildstamp.bench; echo "DEP_BENCH_CONFIG:=$(MYSQL_S)" >$(O)/_bench_config.d)
++ifneq ($(strip $(MYSQL_S).$(BDB)),$(strip $(DEP_BENCH_CONFIG)))
++DEP_BENCH_CONFIG := $(shell mkdir -p $(O); echo >$(O)/buildstamp.bench; echo "DEP_BENCH_CONFIG:=$(MYSQL_S).$(BDB)" >$(O)/_bench_config.d)
+ endif
+ 
+ ifneq ($(strip $(MASSTREE_CONFIG)),$(strip $(DEP_MASSTREE_CONFIG)))
+diff --git a/benchmarks/bench.cc b/benchmarks/bench.cc
+index 4ad4e08..19f5707 100644
+--- a/benchmarks/bench.cc
++++ b/benchmarks/bench.cc
+@@ -4,12 +4,14 @@
+ #include <stdexcept>
+ #include <vector>
+ #include <utility>
++#include <atomic>
+ #include <string>
+ 
+ #include <stdlib.h>
+ #include <sched.h>
+ #include <unistd.h>
+ #include <sys/sysinfo.h>
++#include <sys/syscall.h>
+ 
+ #include "bench.h"
+ 
+@@ -41,6 +43,32 @@ uint64_t ops_per_worker = 0;
+ int run_mode = RUNMODE_TIME;
+ int enable_parallel_loading = false;
+ int pin_cpus = 0;
++vector<int> queued_worker_cpus;
++int queued_producer_cpu = -1;
++static atomic<bool> placement_failed(false);
++
++static bool
++place_queued_thread(const char *role, size_t worker, int cpu, const char *phase)
++{
++  cpu_set_t mask;
++  CPU_ZERO(&mask);
++  CPU_SET(cpu, &mask);
++  if ((string(phase) == "start" && sched_setaffinity(0, sizeof(mask), &mask) != 0) ||
++      sched_getaffinity(0, sizeof(mask), &mask) != 0 ||
++      CPU_COUNT(&mask) != 1 || !CPU_ISSET(cpu, &mask)) {
++    fprintf(stderr, "placement error role=%s worker=%zu cpu=%d phase=%s\n", role, worker, cpu, phase);
++    return false;
++  }
++  const int observed_cpu = sched_getcpu();
++  if (observed_cpu != cpu) {
++    fprintf(stderr, "placement error role=%s worker=%zu cpu=%d observed=%d phase=%s\n",
++            role, worker, cpu, observed_cpu, phase);
++    return false;
++  }
++  fprintf(stderr, "placement role=%s worker=%zu tid=%ld requested=%d effective=%d observed=%d phase=%s\n",
++          role, worker, syscall(SYS_gettid), cpu, cpu, observed_cpu, phase);
++  return true;
++}
+ int slow_exit = 0;
+ int retry_aborted_transaction = 0;
+ int no_reset_counters = 0;
+@@ -121,11 +149,16 @@ bench_worker::run()
+     scoped_rcu_region r; // register this thread in rcu region
+   }
+   on_run_setup();
++  if (measured_driver && !queued_worker_cpus.empty() &&
++      !place_queued_thread("worker", queue_worker, queued_worker_cpus[queue_worker], "start"))
++    placement_failed.store(true);
+   scoped_db_thread_ctx ctx(db, false);
+   const workload_desc_vec workload = get_workload();
+   txn_counts.resize(workload.size());
+   barrier_a->count_down();
+   barrier_b->wait_for();
++  if (measured_driver && placement_failed.load())
++    return;
+   if (measured_driver) {
+     std::unique_ptr<bench_txn_context> low;
+     if (queued_config.policy != queued::Policy::wait)
+@@ -143,6 +176,9 @@ bench_worker::run()
+     if (warmup_driver)
+       run_phase(*warmup_driver);
+     run_phase(*measured_driver);
++    if (!queued_worker_cpus.empty() &&
++        !place_queued_thread("worker", queue_worker, queued_worker_cpus[queue_worker], "end"))
++      placement_failed.store(true);
+     return;
+   }
+   while (running && (run_mode != RUNMODE_OPS || ntxn_commits < ops_per_worker)) {
+@@ -266,8 +302,16 @@ bench_runner::run()
+       workers[i]->measured_driver = &measured;
+       workers[i]->start();
+     }
++    if (queued_producer_cpu >= 0 &&
++        !place_queued_thread("producer", 0, queued_producer_cpu, "start"))
++      placement_failed.store(true);
+     barrier_a.wait_for();
+     barrier_b.count_down();
++    if (placement_failed.load()) {
++      for (auto *worker : workers)
++        worker->join();
++      throw std::runtime_error("queued CPU placement failed");
++    }
+     if (queued_warmup_seconds) {
+       warmup.produce(queued_warmup_seconds * queued::second, drain);
+       warmup.wait_for_drain();
+@@ -277,6 +321,9 @@ bench_runner::run()
+     measured.produce(duration, drain, warmup.generated(), warmup.high_generated());
+     for (auto *worker : workers)
+       worker->join();
++    if (queued_producer_cpu >= 0 &&
++        !place_queued_thread("producer", 0, queued_producer_cpu, "end"))
++      placement_failed.store(true);
+     db->do_txn_finish();
+     queued::write_header(cout);
+     if (queued_warmup_seconds)
+@@ -286,7 +333,7 @@ bench_runner::run()
+     cout.flush();
+     delete_pointers(workers);
+     delete_pointers(loaders);
+-    if (warmup.failed() || measured.failed() || !cout)
++    if (placement_failed.load() || warmup.failed() || measured.failed() || !cout)
+       throw std::runtime_error("queued benchmark failed or exceeded its drain deadline");
+     return;
+   }
+diff --git a/benchmarks/bench.h b/benchmarks/bench.h
+index 09334f7..88e9699 100644
+--- a/benchmarks/bench.h
++++ b/benchmarks/bench.h
+@@ -38,6 +38,8 @@ extern uint64_t ops_per_worker;
+ extern int run_mode;
+ extern int enable_parallel_loading;
+ extern int pin_cpus;
++extern std::vector<int> queued_worker_cpus;
++extern int queued_producer_cpu;
+ extern int slow_exit;
+ extern int retry_aborted_transaction;
+ extern int no_reset_counters;
+diff --git a/benchmarks/dbtest.cc b/benchmarks/dbtest.cc
+index 9fead5f..90c40a8 100644
+--- a/benchmarks/dbtest.cc
++++ b/benchmarks/dbtest.cc
+@@ -12,11 +12,14 @@
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <sys/sysinfo.h>
++#include <sched.h>
+ 
+ #include "../allocator.h"
+ #include "../stats_server.h"
+ #include "bench.h"
++#ifndef NO_BDB
+ #include "bdb_wrapper.h"
++#endif
+ #include "ndb_wrapper.h"
+ #include "ndb_wrapper_impl.h"
+ #include "kvdb_wrapper.h"
+@@ -30,7 +33,8 @@ using namespace util;
+ 
+ enum {
+   QUEUED_RUN = 1000, QUEUED_BATCH, QUEUED_INTERVAL, QUEUED_GLOBAL, QUEUED_WORKER,
+-  QUEUED_SEED, QUEUED_WARMUP, QUEUED_DRAIN, QUEUED_MIXED, QUEUED_POLICY, QUEUED_YIELD_INTERVAL, QUEUED_STARVATION
++  QUEUED_SEED, QUEUED_WARMUP, QUEUED_DRAIN, QUEUED_MIXED, QUEUED_POLICY, QUEUED_YIELD_INTERVAL, QUEUED_STARVATION,
++  QUEUED_WORKER_CPUS, QUEUED_PRODUCER_CPU
+ };
+ 
+ static uint64_t
+@@ -142,6 +146,8 @@ main(int argc, char **argv)
+       {"queued-policy"             , required_argument , 0                          , QUEUED_POLICY},
+       {"queued-yield-interval"     , required_argument , 0                          , QUEUED_YIELD_INTERVAL},
+       {"queued-starvation-threshold", required_argument, 0, QUEUED_STARVATION},
++      {"queued-worker-cpus", required_argument, 0, QUEUED_WORKER_CPUS},
++      {"queued-producer-cpu", required_argument, 0, QUEUED_PRODUCER_CPU},
+       {0, 0, 0, 0}
+     };
+     int option_index = 0;
+@@ -149,7 +155,7 @@ main(int argc, char **argv)
+     if (c == -1)
+       break;
+ 
+-    if (c > QUEUED_RUN && c <= QUEUED_STARVATION)
++    if (c > QUEUED_RUN && c <= QUEUED_PRODUCER_CPU)
+       saw_queue_setting = true;
+     switch (c) {
+     case QUEUED_RUN:
+@@ -160,6 +166,22 @@ main(int argc, char **argv)
+       }
+       break;
+ 
++    case QUEUED_WORKER_CPUS: {
++      string cpus = optarg;
++      size_t start = 0;
++      do {
++        const size_t end = cpus.find(',', start);
++        const string cpu = cpus.substr(start, end - start);
++        queued_worker_cpus.push_back(queued_number(cpu.c_str(), "queued-worker-cpus", 0, CPU_SETSIZE - 1));
++        if (end == string::npos) break;
++        start = end + 1;
++      } while (true);
++      break;
++    }
++    case QUEUED_PRODUCER_CPU:
++      queued_producer_cpu = queued_number(optarg, "queued-producer-cpu", 0, CPU_SETSIZE - 1);
++      break;
++
+     case QUEUED_BATCH:
+       queued_batch = queued_number(optarg, long_options[option_index].name, 1, UINT32_MAX);
+       break;
+@@ -295,6 +317,26 @@ main(int argc, char **argv)
+     return 1;
+   }
+   if (!queued_run_id.empty()) {
++    if (!queued_worker_cpus.empty() || queued_producer_cpu >= 0) {
++      cpu_set_t allowed;
++      if (queued_worker_cpus.size() != nthreads || queued_producer_cpu < 0 || pin_cpus ||
++          sched_getaffinity(0, sizeof(allowed), &allowed) != 0) {
++        cerr << "[ERROR] explicit placement requires one CPU per worker, a producer CPU, and no --pin-cpus" << endl;
++        return 1;
++      }
++      set<int> used;
++      used.insert(queued_producer_cpu);
++      if (!CPU_ISSET(queued_producer_cpu, &allowed)) {
++        cerr << "[ERROR] producer CPU is outside the allowed affinity mask" << endl;
++        return 1;
++      }
++      for (int cpu : queued_worker_cpus) {
++        if (!CPU_ISSET(cpu, &allowed) || !used.insert(cpu).second) {
++          cerr << "[ERROR] worker CPUs must be distinct and inside the allowed affinity mask" << endl;
++          return 1;
++        }
++      }
++    }
+     if (saw_starvation && !queued_mixed) {
+       cerr << "[ERROR] starvation threshold requires --queued-mixed" << endl;
+       return 1;
+@@ -422,12 +464,15 @@ main(int argc, char **argv)
+   }
+ #endif
+ 
++#ifndef NO_BDB
+   if (db_type == "bdb") {
+     const string cmd = "rm -rf " + basedir + "/db/*";
+     // XXX(stephentu): laziness
+     int ret UNUSED = system(cmd.c_str());
+     db = new bdb_wrapper("db", bench_type + ".db");
+-  } else if (db_type == "ndb-proto1") {
++  } else
++#endif
++  if (db_type == "ndb-proto1") {
+     // XXX: hacky simulation of proto1
+     db = new ndb_wrapper<transaction_proto2>(
+         logfiles, assignments, !nofsync, do_compress, fake_writes);
+diff --git a/benchmarks/request_driver.cc b/benchmarks/request_driver.cc
+index 5c918a8..3c7d334 100644
+--- a/benchmarks/request_driver.cc
++++ b/benchmarks/request_driver.cc
+@@ -422,7 +422,11 @@ void Driver::on_record_read(size_t worker) {
+         s.clock() < s.drain_deadline.load(std::memory_order_acquire)) {
+       const unsigned before = w.signal ? w.signal->captures() : 0;
+       if (w.signal) w.signal->window(scheduler.context, true);
+-      if (!w.signal || w.signal->captures() == before) scheduler.context.yield();
++      if (!w.signal || w.signal->captures() == before) {
++        if (s.config.policy == Policy::linux_signal)
++          ++w.notifications.voluntary_fallbacks;
++        scheduler.context.yield();
++      }
+       if (w.signal && !w.signal->continuation_ok()) throw std::runtime_error("signal continuation canary");
+       ++w.notifications.switches;
+     }
+@@ -719,6 +723,8 @@ void write_results(const Driver &driver, std::ostream &out, std::ostream &summar
+             << " signal_sends=" << n.signal_sends << " real_handlers=" << n.signal_handlers
+             << " async_captures=" << n.signal_captures << " signal_deferred=" << n.signal_deferred
+             << " signal_rearms=" << n.signal_rearms
++            << " queue_fallbacks=" << n.queue_fallbacks
++            << " voluntary_fallbacks=" << n.voluntary_fallbacks
+             << " switches=" << n.switches << " low_resumes=" << n.low_resumes << '\n';
+     const StarvationStats stats = driver.starvation_stats(i);
+     summary << "starvation phase=" << phase << " worker=" << i
+diff --git a/benchmarks/request_driver.h b/benchmarks/request_driver.h
+index 9ccaba7..c115fa9 100644
+--- a/benchmarks/request_driver.h
++++ b/benchmarks/request_driver.h
+@@ -40,6 +40,7 @@ struct NotificationStats {
+   uint64_t deliveries = 0;
+   uint64_t hints_consumed = 0;
+   uint64_t queue_fallbacks = 0;
++  uint64_t voluntary_fallbacks = 0;
+   uint64_t spurious_checks = 0;
+   uint64_t deferrals = 0;
+   uint64_t switches = 0;
+diff --git a/benchmarks/signal_backend.cc b/benchmarks/signal_backend.cc
+index 1791866..e86e51f 100644
+--- a/benchmarks/signal_backend.cc
++++ b/benchmarks/signal_backend.cc
+@@ -7,6 +7,9 @@
+ #include <pthread.h>
+ #include <sys/mman.h>
+ #include <unistd.h>
++#ifdef SILO_MEASURE_SIGNAL_TIMESTAMPS
++#include <time.h>
++#endif
+ 
+ extern "C" uint64_t silo_signal_window(const uint64_t *, unsigned);
+ extern "C" char silo_signal_begin[], silo_signal_end[];
+@@ -169,6 +172,7 @@ SignalBackend::~SignalBackend() {
+ }
+ 
+ void SignalBackend::send() {
++  if (sends_.load() == UINT64_MAX) throw std::overflow_error("signal send counter overflow");
+   checked(pthread_kill(thread_, SIGUSR2), "pthread_kill SIGUSR2");
+   ++sends_;
+ }
+@@ -178,6 +182,7 @@ void SignalBackend::window(WorkerContext &context, bool eligible, unsigned round
+   context_ = &context;
+   eligible_ = eligible;
+   if (eligible && pending_) {
++    if (rearms_ == UINT64_MAX) throw std::overflow_error("signal rearm counter overflow");
+     checked(pthread_kill(thread_, SIGUSR2), "rearm deferred signal");
+     ++rearms_;
+   }
+@@ -185,6 +190,8 @@ void SignalBackend::window(WorkerContext &context, bool eligible, unsigned round
+   const uint64_t result = silo_signal_window(&mask, rounds);
+   continuation_ok_ &= result == uint64_t(rounds) * (uint64_t(rounds) + 1) / 2;
+   eligible_ = 0;
++  if (handlers_ == INT_MAX || captures_ == INT_MAX || deferred_ == INT_MAX || interior_ == INT_MAX)
++    throw std::overflow_error("signal handler counter saturated");
+ }
+ 
+ void SignalBackend::handler(int, siginfo_t *, void *raw) {
+@@ -199,6 +206,18 @@ void SignalBackend::handler(int, siginfo_t *, void *raw) {
+     increment(self->deferred_);
+     return;
+   }
++#ifdef SILO_MEASURE_SIGNAL_TIMESTAMPS
++  const int saved_errno = errno;
++  timespec timestamp;
++  if (clock_gettime(CLOCK_MONOTONIC, &timestamp) == 0 && timestamp.tv_sec <= INT_MAX) {
++    self->capture_seconds_ = static_cast<sig_atomic_t>(timestamp.tv_sec);
++    self->capture_nanoseconds_ = static_cast<sig_atomic_t>(timestamp.tv_nsec);
++    self->capture_time_valid_ = 1;
++  } else {
++    self->capture_time_valid_ = 0;
++  }
++  errno = saved_errno;
++#endif
+   increment(self->captures_);
+   self->pending_ = 0;
+   if (rip > reinterpret_cast<uintptr_t>(silo_signal_begin) &&
+diff --git a/benchmarks/signal_backend.h b/benchmarks/signal_backend.h
+index 1a5ebf2..2a6fc7a 100644
+--- a/benchmarks/signal_backend.h
++++ b/benchmarks/signal_backend.h
+@@ -19,10 +19,15 @@ public:
+   unsigned captures() const { return captures_; }
+   unsigned deferred() const { return deferred_; }
+   unsigned interior_captures() const { return interior_; }
+-  unsigned sends() const { return sends_.load(); }
+-  unsigned rearms() const { return rearms_; }
++  uint64_t sends() const { return sends_.load(); }
++  uint64_t rearms() const { return rearms_; }
+   void corrupt_next_capture(unsigned mask = 3) { corrupt_ = mask; } // GPR=1, SIMD=2; tests only.
+   bool continuation_ok() const { return continuation_ok_; }
++#ifdef SILO_MEASURE_SIGNAL_TIMESTAMPS
++  uint64_t capture_timestamp_ns() const {
++    return capture_time_valid_ ? uint64_t(capture_seconds_) * 1000000000ULL + capture_nanoseconds_ : 0;
++  }
++#endif
+ private:
+   static void handler(int, siginfo_t *, void *);
+   static void landing(SignalBackend *) noexcept;
+@@ -38,7 +43,10 @@ private:
+   greg_t rip_ = 0, rsp_ = 0, rdi_ = 0;
+   sigset_t frame_mask_{};
+   volatile sig_atomic_t eligible_ = 0, handlers_ = 0, captures_ = 0, deferred_ = 0, corrupt_ = 0, interior_ = 0, pending_ = 0;
+-  std::atomic<unsigned> sends_{0};
+-  unsigned rearms_ = 0;
++#ifdef SILO_MEASURE_SIGNAL_TIMESTAMPS
++  volatile sig_atomic_t capture_seconds_ = 0, capture_nanoseconds_ = 0, capture_time_valid_ = 0;
++#endif
++  std::atomic<uint64_t> sends_{0};
++  uint64_t rearms_ = 0;
+   bool continuation_ok_ = true;
+ };
+diff --git a/btree.cc b/btree.cc
+index 14dddd0..9ba8d76 100644
+--- a/btree.cc
++++ b/btree.cc
+@@ -339,7 +339,8 @@ test6()
+   btr.search_range(u64_varkey(500), &max_key, cb);
+   ALWAYS_ASSERT(data.size() == 100);
+   for (size_t i = 0; i < 100; i++) {
+-    const varkey lhs(data[i].first), rhs(u64_varkey(500 + i));
++    const u64_varkey expected(500 + i);
++    const varkey lhs(data[i].first), rhs(expected);
+     ALWAYS_ASSERT(lhs == rhs);
+     ALWAYS_ASSERT(data[i].second == (typename testing_concurrent_btree::value_type) (500 + i));
+   }
+diff --git a/masstree b/masstree
+--- a/masstree
++++ b/masstree
+@@ -1 +1 @@
+-Subproject commit 1150824e6a10a0384ba4bfed6b916ce62f96315f
++Subproject commit 1150824e6a10a0384ba4bfed6b916ce62f96315f-dirty
+diff --git a/test.cc b/test.cc
+index 2b18490..1230f44 100644
+--- a/test.cc
++++ b/test.cc
+@@ -3,6 +3,8 @@
+ #include <unordered_map>
+ #include <tuple>
+ #include <set>
++#include <cerrno>
++#include <cstdlib>
+ #include <unistd.h>
+ 
+ #include "circbuf.h"
+@@ -973,7 +975,17 @@ public:
+ 
+     // initialize the numa allocator subsystem with the number of CPUs running
+     // + reasonable size per core
+-    ::allocator::Initialize(coreid::num_cpus_online(), size_t(128 * (1<<20)));
++    size_t arena_mb = 128;
++    if (const char *value = std::getenv("SILO_TEST_ARENA_MB")) {
++      char *end = nullptr;
++      errno = 0;
++      const unsigned long long parsed = std::strtoull(value, &end, 10);
++      ALWAYS_ASSERT(*value >= '0' && *value <= '9' && *end == '\0' &&
++                    !errno && parsed > 0 && parsed <= SIZE_MAX / (1 << 20));
++      arena_mb = static_cast<size_t>(parsed);
++    }
++    cerr << "test allocator MB per CPU: " << arena_mb << endl;
++    ::allocator::Initialize(coreid::num_cpus_online(), arena_mb * (1 << 20));
+ #ifdef PROTO2_CAN_DISABLE_GC
+     transaction_proto2_static::InitGC();
+ #endif
+diff --git a/util.h b/util.h
+index a63f7ae..bb134ef 100644
+--- a/util.h
++++ b/util.h
+@@ -21,6 +21,9 @@
+ #include "macros.h"
+ #include "small_vector.h"
+ 
++template <typename A, typename B>
++std::ostream &operator<<(std::ostream &o, const std::pair<A, B> &p);
++
+ namespace util {
+ 
+ // padded, aligned primitives

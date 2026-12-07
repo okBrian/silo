@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "scope": "queued accounting only",
+  "accounting_passed": true,
+  "native_accepted": false,
+  "native_acceptance_pending": [
+    "host and binary identity",
+    "thread and NUMA evidence",
+    "matched triplets",
+    "signal and continuation evidence",
+    "complete sample and workload checks"
+  ],
+  "runs": [
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r1-v1",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r1-v2",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r1-v3",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r2-v3",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r2-v2",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r2-v1",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r3-v1",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r3-v2",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r3-v3",
+      "errors": [],
+      "warnings": []
+    }
+  ]
+}

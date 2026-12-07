@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "status": "finished",
+  "mode": "round-trip",
+  "clock": "CLOCK_MONOTONIC",
+  "unit": "ns",
+  "cpu": 0,
+  "sender_cpu": 2,
+  "samples": 10000,
+  "warmup": 1000,
+  "repeats": 5,
+  "timeout_s": 60,
+  "binary": "/tmp/silo-native-patched/out-perf.masstree.contexts/scrpt/signal_window_overhead",
+  "binary_sha256": "df56a0fa43c2767c28a117a4121f8da825d50632b2d7575335b4afdfa220f2fd",
+  "build_info": "GCC 13.3.0, O1, timestamp-instrumented handler, local functional run",
+  "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+  "source_hashes_at_run": {
+    "scrpt/overhead_controls.cc": "48b3f58e116f8ee3956adb3802e3ffac83417d560a7ab44db9381ebb45907be6",
+    "scrpt/prompt_delivery.cc": "7caa28599788a454e89c3b7f6c0a32d9bc686d060b90dafce562f50684eae899",
+    "scrpt/signal_window_overhead.cc": "b9af320fd3cc2c8e9816b780a66a5f05fb173695a02cc6435c48394ab9f5d978",
+    "benchmarks/worker_context.cc": "fa825c56f324cd36d894a6231f2d3c206fe90a93e5cfa00ae3746226cd8d8f42",
+    "benchmarks/worker_context.h": "2d8f6df3feb5309f24c923bc25f2c7465dcd0c670f8b11feb253ec943338e7e8",
+    "benchmarks/signal_backend.cc": "4444838cfd101179ae0f975a88ce550e07ccdf2d1587a074ab0da17ccedd304b",
+    "benchmarks/signal_backend.h": "e6967ae6f6b554dca6dac1b643764658eac911c656cf4a81dab0c6bdbd43d2b7",
+    "preemption.h": "58c7f3898d7b71e5404a3e4df38043dd53bda233ca64b6f21f0287e48b346d73",
+    "Makefile": "475c0a30a9b6ec1c828aee44b3fdc7e4a22dfcaf32e7fdf75bbdbcaf32c73bc8"
+  },
+  "started_at_utc": "2026-12-07T17:43:17.239071+00:00",
+  "native_qualified": false,
+  "runs": [
+    {
+      "repetition": 1,
+      "command": [
+        "/tmp/silo-native-patched/out-perf.masstree.contexts/scrpt/signal_window_overhead",
+        "round-trip",
+        "0",
+        "2",
+        "10000",
+        "1000"
+      ],
+      "stdout": "run-1.tsv",
+      "stderr": "run-1.log",
+      "status": "finished",
+      "exit_status": 0
+    },
+    {
+      "repetition": 2,
+      "command": [
+        "/tmp/silo-native-patched/out-perf.masstree.contexts/scrpt/signal_window_overhead",
+        "round-trip",
+        "0",
+        "2",
+        "10000",
+        "1000"
+      ],
+      "stdout": "run-2.tsv",
+      "stderr": "run-2.log",
+      "status": "finished",
+      "exit_status": 0
+    },
+    {
+      "repetition": 3,
+      "command": [
+        "/tmp/silo-native-patched/out-perf.masstree.contexts/scrpt/signal_window_overhead",
+        "round-trip",
+        "0",
+        "2",
+        "10000",
+        "1000"
+      ],
+      "stdout": "run-3.tsv",
+      "stderr": "run-3.log",
+      "status": "finished",
+      "exit_status": 0
+    },
+    {
+      "repetition": 4,
+      "command": [
+        "/tmp/silo-native-patched/out-perf.masstree.contexts/scrpt/signal_window_overhead",
+        "round-trip",
+        "0",
+        "2",
+        "10000",
+        "1000"
+      ],
+      "stdout": "run-4.tsv",
+      "stderr": "run-4.log",
+      "status": "finished",
+      "exit_status": 0
+    },
+    {
+      "repetition": 5,
+      "command": [
+        "/tmp/silo-native-patched/out-perf.masstree.contexts/scrpt/signal_window_overhead",
+        "round-trip",
+        "0",
+        "2",
+        "10000",
+        "1000"
+      ],
+      "stdout": "run-5.tsv",
+      "stderr": "run-5.log",
+      "status": "finished",
+      "exit_status": 0
+    }
+  ],
+  "finished_at_utc": "2026-12-07T17:43:18.713462+00:00"
+}

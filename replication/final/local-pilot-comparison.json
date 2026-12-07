@@ -1,0 +1,443 @@
+{
+  "scope": "exploratory local pilot; native qualification pending",
+  "batch": "replication/final/local-pilot/local-three-policy-pilot-yp067to6",
+  "checks": [
+    {
+      "repeat": 1,
+      "matched_inputs_and_settings": true
+    },
+    {
+      "repeat": 2,
+      "matched_inputs_and_settings": true
+    },
+    {
+      "repeat": 3,
+      "matched_inputs_and_settings": true
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r1-v1",
+      "repeat": 1,
+      "policy": "wait",
+      "metrics": {
+        "All": {
+          "samples": 82050,
+          "p99_us": 807.064,
+          "p99_9_us": 1474.315,
+          "scheduled_p99_us": 824.637,
+          "scheduled_p99_9_us": 2216.261,
+          "window_txn_s": 8204.9,
+          "rejected": 217,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 19797,
+          "p99_us": 558.578,
+          "p99_9_us": 1939.377,
+          "scheduled_p99_us": 691.678,
+          "scheduled_p99_9_us": 3403.075,
+          "window_txn_s": 1979.7,
+          "rejected": 109,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 19982,
+          "p99_us": 510.447,
+          "p99_9_us": 1613.697,
+          "scheduled_p99_us": 631.993,
+          "scheduled_p99_9_us": 2921.528,
+          "window_txn_s": 1998.2,
+          "rejected": 108,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 42271,
+          "p99_us": 862.037,
+          "p99_9_us": 1293.186,
+          "scheduled_p99_us": 862.037,
+          "scheduled_p99_9_us": 1293.186,
+          "window_txn_s": 4227.0,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r1-v2",
+      "repeat": 1,
+      "policy": "cooperative",
+      "metrics": {
+        "All": {
+          "samples": 83614,
+          "p99_us": 886.603,
+          "p99_9_us": 1567.47,
+          "scheduled_p99_us": 894.648,
+          "scheduled_p99_9_us": 1910.824,
+          "window_txn_s": 8361.2,
+          "rejected": 139,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 19850,
+          "p99_us": 218.089,
+          "p99_9_us": 1886.298,
+          "scheduled_p99_us": 342.014,
+          "scheduled_p99_9_us": 3059.28,
+          "window_txn_s": 1985.0,
+          "rejected": 56,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 20007,
+          "p99_us": 187.401,
+          "p99_9_us": 1527.214,
+          "scheduled_p99_us": 331.816,
+          "scheduled_p99_9_us": 3126.769,
+          "window_txn_s": 2000.7,
+          "rejected": 83,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 43757,
+          "p99_us": 956.574,
+          "p99_9_us": 1538.986,
+          "scheduled_p99_us": 956.574,
+          "scheduled_p99_9_us": 1538.986,
+          "window_txn_s": 4375.5,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r1-v3",
+      "repeat": 1,
+      "policy": "linux-signal",
+      "metrics": {
+        "All": {
+          "samples": 86642,
+          "p99_us": 661.0,
+          "p99_9_us": 1060.81,
+          "scheduled_p99_us": 670.938,
+          "scheduled_p99_9_us": 1311.129,
+          "window_txn_s": 8664.0,
+          "rejected": 138,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 19851,
+          "p99_us": 175.278,
+          "p99_9_us": 1021.436,
+          "scheduled_p99_us": 325.634,
+          "scheduled_p99_9_us": 2543.434,
+          "window_txn_s": 1985.1,
+          "rejected": 55,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 20007,
+          "p99_us": 155.602,
+          "p99_9_us": 775.264,
+          "scheduled_p99_us": 298.087,
+          "scheduled_p99_9_us": 3206.694,
+          "window_txn_s": 2000.7,
+          "rejected": 83,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 46784,
+          "p99_us": 741.01,
+          "p99_9_us": 1116.444,
+          "scheduled_p99_us": 741.01,
+          "scheduled_p99_9_us": 1116.444,
+          "window_txn_s": 4678.2,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r2-v3",
+      "repeat": 2,
+      "policy": "linux-signal",
+      "metrics": {
+        "All": {
+          "samples": 84804,
+          "p99_us": 814.267,
+          "p99_9_us": 1997.326,
+          "scheduled_p99_us": 857.068,
+          "scheduled_p99_9_us": 2934.374,
+          "window_txn_s": 8480.2,
+          "rejected": 292,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 19773,
+          "p99_us": 211.106,
+          "p99_9_us": 2857.159,
+          "scheduled_p99_us": 637.124,
+          "scheduled_p99_9_us": 3001.862,
+          "window_txn_s": 1977.3,
+          "rejected": 133,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 19931,
+          "p99_us": 180.088,
+          "p99_9_us": 2889.78,
+          "scheduled_p99_us": 717.282,
+          "scheduled_p99_9_us": 3082.377,
+          "window_txn_s": 1993.1,
+          "rejected": 159,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 45100,
+          "p99_us": 880.662,
+          "p99_9_us": 1634.075,
+          "scheduled_p99_us": 880.662,
+          "scheduled_p99_9_us": 1634.075,
+          "window_txn_s": 4509.8,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r2-v2",
+      "repeat": 2,
+      "policy": "cooperative",
+      "metrics": {
+        "All": {
+          "samples": 86157,
+          "p99_us": 745.318,
+          "p99_9_us": 2089.148,
+          "scheduled_p99_us": 754.445,
+          "scheduled_p99_9_us": 2275.032,
+          "window_txn_s": 8615.6,
+          "rejected": 179,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 19815,
+          "p99_us": 197.08,
+          "p99_9_us": 2395.703,
+          "scheduled_p99_us": 352.829,
+          "scheduled_p99_9_us": 3266.092,
+          "window_txn_s": 1981.5,
+          "rejected": 91,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 20002,
+          "p99_us": 162.084,
+          "p99_9_us": 2159.491,
+          "scheduled_p99_us": 335.81,
+          "scheduled_p99_9_us": 2915.962,
+          "window_txn_s": 2000.2,
+          "rejected": 88,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 46340,
+          "p99_us": 801.834,
+          "p99_9_us": 1321.688,
+          "scheduled_p99_us": 801.834,
+          "scheduled_p99_9_us": 1321.688,
+          "window_txn_s": 4633.9,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r2-v1",
+      "repeat": 2,
+      "policy": "wait",
+      "metrics": {
+        "All": {
+          "samples": 84195,
+          "p99_us": 805.18,
+          "p99_9_us": 1630.748,
+          "scheduled_p99_us": 830.32,
+          "scheduled_p99_9_us": 2203.595,
+          "window_txn_s": 8419.4,
+          "rejected": 167,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 19821,
+          "p99_us": 596.979,
+          "p99_9_us": 2319.0,
+          "scheduled_p99_us": 720.877,
+          "scheduled_p99_9_us": 3133.985,
+          "window_txn_s": 1982.1,
+          "rejected": 85,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 20008,
+          "p99_us": 575.089,
+          "p99_9_us": 1988.039,
+          "scheduled_p99_us": 695.178,
+          "scheduled_p99_9_us": 3011.737,
+          "window_txn_s": 2000.8,
+          "rejected": 82,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 44366,
+          "p99_us": 886.533,
+          "p99_9_us": 1410.455,
+          "scheduled_p99_us": 886.533,
+          "scheduled_p99_9_us": 1410.455,
+          "window_txn_s": 4436.5,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r3-v1",
+      "repeat": 3,
+      "policy": "wait",
+      "metrics": {
+        "All": {
+          "samples": 86593,
+          "p99_us": 664.987,
+          "p99_9_us": 1141.1,
+          "scheduled_p99_us": 672.03,
+          "scheduled_p99_9_us": 1491.017,
+          "window_txn_s": 8659.2,
+          "rejected": 106,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 19850,
+          "p99_us": 425.909,
+          "p99_9_us": 1256.657,
+          "scheduled_p99_us": 504.589,
+          "scheduled_p99_9_us": 2214.387,
+          "window_txn_s": 1985.0,
+          "rejected": 56,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 20040,
+          "p99_us": 403.787,
+          "p99_9_us": 2322.426,
+          "scheduled_p99_us": 490.597,
+          "scheduled_p99_9_us": 2539.296,
+          "window_txn_s": 2004.0,
+          "rejected": 50,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 46703,
+          "p99_us": 720.231,
+          "p99_9_us": 979.628,
+          "scheduled_p99_us": 720.231,
+          "scheduled_p99_9_us": 979.628,
+          "window_txn_s": 4670.2,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r3-v2",
+      "repeat": 3,
+      "policy": "cooperative",
+      "metrics": {
+        "All": {
+          "samples": 84975,
+          "p99_us": 826.179,
+          "p99_9_us": 1204.74,
+          "scheduled_p99_us": 845.696,
+          "scheduled_p99_9_us": 2016.019,
+          "window_txn_s": 8497.3,
+          "rejected": 184,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 19814,
+          "p99_us": 178.715,
+          "p99_9_us": 1266.956,
+          "scheduled_p99_us": 315.481,
+          "scheduled_p99_9_us": 3112.316,
+          "window_txn_s": 1981.4,
+          "rejected": 92,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 19998,
+          "p99_us": 156.343,
+          "p99_9_us": 1560.947,
+          "scheduled_p99_us": 331.47,
+          "scheduled_p99_9_us": 3137.237,
+          "window_txn_s": 1999.8,
+          "rejected": 92,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 45163,
+          "p99_us": 901.181,
+          "p99_9_us": 1198.157,
+          "scheduled_p99_us": 901.181,
+          "scheduled_p99_9_us": 1198.157,
+          "window_txn_s": 4516.1,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "local-three-policy-pilot-yp067to6-r3-v3",
+      "repeat": 3,
+      "policy": "linux-signal",
+      "metrics": {
+        "All": {
+          "samples": 86417,
+          "p99_us": 739.337,
+          "p99_9_us": 1619.828,
+          "scheduled_p99_us": 763.012,
+          "scheduled_p99_9_us": 2426.538,
+          "window_txn_s": 8641.7,
+          "rejected": 191,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 19808,
+          "p99_us": 177.303,
+          "p99_9_us": 2419.859,
+          "scheduled_p99_us": 460.784,
+          "scheduled_p99_9_us": 3027.112,
+          "window_txn_s": 1980.8,
+          "rejected": 98,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 19997,
+          "p99_us": 156.954,
+          "p99_9_us": 2369.424,
+          "scheduled_p99_us": 510.57,
+          "scheduled_p99_9_us": 2543.243,
+          "window_txn_s": 1999.7,
+          "rejected": 93,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 46612,
+          "p99_us": 779.902,
+          "p99_9_us": 1168.552,
+          "scheduled_p99_us": 779.902,
+          "scheduled_p99_9_us": 1168.552,
+          "window_txn_s": 4661.2,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    }
+  ]
+}

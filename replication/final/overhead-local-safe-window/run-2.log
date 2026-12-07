@@ -1,0 +1,1 @@
+mode=safe-window receiver_cpu=0 sender_cpu=2 receiver_observed=0 sender_observed=2 warmup=1000 samples=10000 sent=11000 captured=11000 resumed=11000 handlers=11000 deferred=0 rearms=0 clock=CLOCK_MONOTONIC unit=ns capture_timestamp=instrumented_handler round_trip_endpoint=window_return_after_resume window_rounds=256

@@ -1,0 +1,85 @@
+Database Benchmark:
+  pid: 27453
+settings:
+  par-loading : 0
+  pin-cpus    : 0
+  slow-exit   : 0
+  retry-txns  : 0
+  backoff-txns: 0
+  bench       : tpcc
+  scale       : 1
+  num-cpus    : 12
+  num-threads : 1
+  db-type     : ndb-proto2
+  basedir     : /home/bok/gatech/6400/silo/replication/final/local-pilot/local-three-policy-pilot-yp067to6/local-three-policy-pilot-yp067to6-r3-v3
+  txn-flags   : 0
+  runtime     : 10
+  var-encode  : yes
+  allocator   : libc
+  numa-memory : disabled
+  logfiles : []
+  assignments : []
+  disable-gc : 0
+  disable-snapshots : 0
+  stats-server-sockfile: 
+system properties:
+  btree_internal_node_size: 264
+  btree_leaf_node_size    : 312
+  tuple_prefetch          : no
+  btree_node_prefetch     : yes
+tpcc settings:
+  cross_partition_transactions : 1
+  read_only_snapshots          : 1
+  partition_locks              : 0
+  separate_tree_per_partition  : 0
+  new_order_remote_item_pct    : 1
+  new_order_fast_id_gen        : 0
+  uniform_item_dist            : 0
+  order_status_scan_hack       : 0
+  workload_mix                 : [45, 43, 4, 4, 4]
+[INFO] finished loading warehouse
+[INFO]   * average warehouse record length: 97 bytes
+num batches: 30
+[INFO] finished loading district
+[INFO]   * average district record length: 99 bytes
+[INFO] finished loading item
+[INFO]   * average item record length: 84.1739 bytes
+[INFO] finished loading order
+[INFO]   * average order_line record length: 10.9193 bytes
+[INFO]   * average oorder record length: 7.4286 bytes
+[INFO]   * average new_order record length: 12 bytes
+[INFO] finished loading customer
+[INFO]   * average customer record length: 656.725 bytes 
+[INFO] finished loading stock
+[INFO]   * average stock record length: 8 bytes
+timed region dataloading took 1345.85 ms
+DB size: 104.328 MB
+wait_an_epoch(): consistent reads happening in e-1, but e=0 so special case
+[0, 0, 0] txns persisted in loading phase
+table customer_0 size 30000
+table customer_name_idx_0 size 30000
+table district_0 size 10
+table history_0 size 30000
+table item_0 size 100000
+table new_order_0 size 9000
+table oorder_0 size 30000
+table oorder_c_id_idx_0 size 30000
+table order_line_0 size 299560
+table q2_nation size 62
+table q2_region size 5
+table q2_supplier size 10000
+table stock_0 size 100000
+table stock_data_0 size 100000
+table warehouse_0 size 1
+starting benchmark...
+tpcc: worker id 12 => warehouses [1, 2)
+placement role=producer worker=0 tid=27453 requested=0 effective=0 observed=0 phase=start
+placement role=worker worker=0 tid=27465 requested=2 effective=2 observed=2 phase=start
+placement role=worker worker=0 tid=27465 requested=2 effective=2 observed=2 phase=end
+placement role=producer worker=0 tid=27453 requested=0 effective=0 observed=0 phase=end
+phase=warmup cutoff_ns=7752215221447 generated=18890 completed=18854 rejected=36 cancelled=0 dropped=0 cutoff_pending_global=0 cutoff_queued=0 cutoff_running=1 cutoff_due_ungenerated=0 commits_in_window=18853 drain_commits=1 failed=0
+notifications phase=warmup worker=0 signal_sends=1993 real_handlers=1444 async_captures=943 signal_deferred=501 signal_rearms=501 queue_fallbacks=1204 voluntary_fallbacks=280 switches=1223 low_resumes=1223
+starvation phase=warmup worker=0 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=10894 high_service_ns=94842809 low_service_ns=1473732030
+phase=measurement cutoff_ns=7762215621183 generated=86608 completed=86417 rejected=191 cancelled=0 dropped=0 cutoff_pending_global=0 cutoff_queued=0 cutoff_running=0 cutoff_due_ungenerated=0 commits_in_window=86417 drain_commits=0 failed=0
+notifications phase=measurement worker=0 signal_sends=9962 real_handlers=8746 async_captures=5682 signal_deferred=3064 signal_rearms=3064 queue_fallbacks=7588 voluntary_fallbacks=2063 switches=7745 low_resumes=7745
+starvation phase=measurement worker=0 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=46612 high_service_ns=599002357 low_service_ns=8331949232
