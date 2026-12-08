@@ -6,3 +6,13 @@ core
 tags
 config.mk
 out-*
+
+# Keep bulky raw output and generated support files out of result uploads.
+/silo-slurm/**/stdout.log
+/silo-slurm/**/bin/
+/silo-slurm/**/build/
+/silo-slurm/**/helpers/
+/silo-slurm/**/helper-sha256.txt
+/silo-slurm/**/source-head.txt
+/silo-slurm/**/source-status.txt
+/silo-slurm/**/source.diff
