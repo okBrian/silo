@@ -1,1 +1,0 @@
-mode=prompt-delivery receiver_cpu=0 sender_cpu=2 warmup=1000 receiver_observed=0 sender_observed=2 samples=10000 sent=11000 received=11000 clock=CLOCK_MONOTONIC unit=ns

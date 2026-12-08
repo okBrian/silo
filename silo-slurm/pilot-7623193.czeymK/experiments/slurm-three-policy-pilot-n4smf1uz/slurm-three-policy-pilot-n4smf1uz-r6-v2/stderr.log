@@ -1,0 +1,134 @@
+Database Benchmark:
+  pid: 1060337
+settings:
+  par-loading : 0
+  pin-cpus    : 0
+  slow-exit   : 0
+  retry-txns  : 0
+  backoff-txns: 0
+  bench       : tpcc
+  scale       : 8
+  num-cpus    : 24
+  num-threads : 8
+  db-type     : ndb-proto2
+  basedir     : /storage/ice1/1/9/bok3/silo/silo-slurm-results/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/slurm-three-policy-pilot-n4smf1uz-r6-v2
+  txn-flags   : 0
+  runtime     : 30
+  var-encode  : yes
+  allocator   : libc
+  numa-memory : disabled
+  logfiles : []
+  assignments : []
+  disable-gc : 0
+  disable-snapshots : 0
+  stats-server-sockfile: 
+system properties:
+  btree_internal_node_size: 264
+  btree_leaf_node_size    : 312
+  tuple_prefetch          : no
+  btree_node_prefetch     : yes
+tpcc settings:
+  cross_partition_transactions : 1
+  read_only_snapshots          : 1
+  partition_locks              : 0
+  separate_tree_per_partition  : 0
+  new_order_remote_item_pct    : 1
+  new_order_fast_id_gen        : 0
+  uniform_item_dist            : 0
+  order_status_scan_hack       : 0
+  workload_mix                 : [45, 43, 4, 4, 4]
+num batches: 30
+[INFO] finished loading warehouse
+[INFO]   * average warehouse record length: 97 bytes
+[INFO] finished loading district
+[INFO]   * average district record length: 99 bytes
+[INFO] finished loading item
+[INFO]   * average item record length: 84.1739 bytes
+[INFO] finished loading order
+[INFO]   * average order_line record length: 11.2675 bytes
+[INFO]   * average oorder record length: 7.9102 bytes
+[INFO]   * average new_order record length: 12 bytes
+[INFO] finished loading customer
+[INFO]   * average customer record length: 656.966 bytes 
+[INFO] finished loading stock
+[INFO]   * average stock record length: 8 bytes
+timed region dataloading took 7176.98 ms
+DB size: 832.781 MB
+wait_an_epoch(): consistent reads happening in e-1: 6
+[0, 0, 0] txns persisted in loading phase
+table customer_0 size 240000
+table customer_name_idx_0 size 240000
+table district_0 size 80
+table history_0 size 240000
+table item_0 size 100000
+table new_order_0 size 72000
+table oorder_0 size 240000
+table oorder_c_id_idx_0 size 240000
+table order_line_0 size 2398923
+table q2_nation size 62
+table q2_region size 5
+table q2_supplier size 10000
+table stock_0 size 800000
+table stock_data_0 size 800000
+table warehouse_0 size 8
+starting benchmark...
+tpcc: worker id 24 => warehouses [1, 2)
+tpcc: worker id 25 => warehouses [2, 3)
+tpcc: worker id 26 => warehouses [3, 4)
+tpcc: worker id 27 => warehouses [4, 5)
+tpcc: worker id 28 => warehouses [5, 6)
+tpcc: worker id 29 => warehouses [6, 7)
+tpcc: worker id 30 => warehouses [7, 8)
+tpcc: worker id 31 => warehouses [8, 9)
+placement role=worker worker=1 tid=1060347 requested=2 effective=2 observed=2 phase=start
+placement role=worker worker=4 tid=1060350 requested=5 effective=5 observed=5 phase=start
+placement role=producer worker=0 tid=1060337 requested=0 effective=0 observed=0 phase=start
+placement role=worker worker=0 tid=1060346 requested=1 effective=1 observed=1 phase=start
+placement role=worker worker=6 tid=1060352 requested=7 effective=7 observed=7 phase=start
+placement role=worker worker=5 tid=1060351 requested=6 effective=6 observed=6 phase=start
+placement role=worker worker=2 tid=1060348 requested=3 effective=3 observed=3 phase=start
+placement role=worker worker=3 tid=1060349 requested=4 effective=4 observed=4 phase=start
+placement role=worker worker=7 tid=1060353 requested=8 effective=8 observed=8 phase=start
+placement role=worker worker=1 tid=1060347 requested=2 effective=2 observed=2 phase=end
+placement role=worker worker=5 tid=1060351 requested=6 effective=6 observed=6 phase=end
+placement role=worker worker=6 tid=1060352 requested=7 effective=7 observed=7 phase=end
+placement role=worker worker=7 tid=1060353 requested=8 effective=8 observed=8 phase=end
+placement role=worker worker=3 tid=1060349 requested=4 effective=4 observed=4 phase=end
+placement role=worker worker=0 tid=1060346 requested=1 effective=1 observed=1 phase=end
+placement role=worker worker=2 tid=1060348 requested=3 effective=3 observed=3 phase=end
+placement role=worker worker=4 tid=1060350 requested=5 effective=5 observed=5 phase=end
+placement role=producer worker=0 tid=1060337 requested=0 effective=0 observed=0 phase=end
+phase=warmup cutoff_ns=3023621078020014 generated=218060 completed=216751 rejected=1309 cancelled=0 dropped=0 cutoff_pending_global=0 cutoff_queued=7 cutoff_running=8 cutoff_due_ungenerated=0 commits_in_window=216736 drain_commits=15 failed=0
+notifications phase=warmup worker=0 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=warmup worker=0 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=7227 high_service_ns=0 low_service_ns=4671262703
+notifications phase=warmup worker=1 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=warmup worker=1 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=7193 high_service_ns=0 low_service_ns=4672388549
+notifications phase=warmup worker=2 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=warmup worker=2 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=7233 high_service_ns=0 low_service_ns=4672763225
+notifications phase=warmup worker=3 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=warmup worker=3 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=7268 high_service_ns=0 low_service_ns=4670952273
+notifications phase=warmup worker=4 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=warmup worker=4 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=7298 high_service_ns=0 low_service_ns=4667300548
+notifications phase=warmup worker=5 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=warmup worker=5 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=7260 high_service_ns=0 low_service_ns=4673322250
+notifications phase=warmup worker=6 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=warmup worker=6 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=7297 high_service_ns=0 low_service_ns=4665742143
+notifications phase=warmup worker=7 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=warmup worker=7 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=7316 high_service_ns=0 low_service_ns=4665639323
+phase=measurement cutoff_ns=3023651080109652 generated=1306906 completed=1296533 rejected=10373 cancelled=0 dropped=0 cutoff_pending_global=0 cutoff_queued=8 cutoff_running=8 cutoff_due_ungenerated=0 commits_in_window=1296517 drain_commits=16 failed=0
+notifications phase=measurement worker=0 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=measurement worker=0 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=42835 high_service_ns=0 low_service_ns=28028118783
+notifications phase=measurement worker=1 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=measurement worker=1 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=42829 high_service_ns=0 low_service_ns=27994842244
+notifications phase=measurement worker=2 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=measurement worker=2 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=43077 high_service_ns=0 low_service_ns=28000814010
+notifications phase=measurement worker=3 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=measurement worker=3 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=43768 high_service_ns=0 low_service_ns=27997733691
+notifications phase=measurement worker=4 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=measurement worker=4 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=43741 high_service_ns=0 low_service_ns=27972412806
+notifications phase=measurement worker=5 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=measurement worker=5 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=43324 high_service_ns=0 low_service_ns=28005902332
+notifications phase=measurement worker=6 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=measurement worker=6 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=43549 high_service_ns=0 low_service_ns=27992533254
+notifications phase=measurement worker=7 signal_sends=0 real_handlers=0 async_captures=0 signal_deferred=0 signal_rearms=0 queue_fallbacks=0 voluntary_fallbacks=0 switches=0 low_resumes=0
+starvation phase=measurement worker=7 clock=driver_ns threshold=100 admission_blocks=0 checkpoint_blocks=0 forced_low_returns=0 low_requests=43815 high_service_ns=0 low_service_ns=28007455548

@@ -1,1 +1,0 @@
-mode=window cpu=0 observed_cpu=0 warmup=1000 samples=10000 service_count=0 captures=0 clock=CLOCK_MONOTONIC unit=ns window_rounds=256
