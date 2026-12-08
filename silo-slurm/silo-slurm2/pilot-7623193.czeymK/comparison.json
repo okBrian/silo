@@ -1,0 +1,878 @@
+{
+  "scope": "exploratory local pilot; native qualification pending",
+  "batch": "/storage/ice1/1/9/bok3/silo/silo-slurm-results/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz",
+  "checks": [
+    {
+      "repeat": 1,
+      "matched_inputs_and_settings": true
+    },
+    {
+      "repeat": 2,
+      "matched_inputs_and_settings": true
+    },
+    {
+      "repeat": 3,
+      "matched_inputs_and_settings": true
+    },
+    {
+      "repeat": 4,
+      "matched_inputs_and_settings": true
+    },
+    {
+      "repeat": 5,
+      "matched_inputs_and_settings": true
+    },
+    {
+      "repeat": 6,
+      "matched_inputs_and_settings": true
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r1-v1",
+      "repeat": 1,
+      "policy": "wait",
+      "metrics": {
+        "All": {
+          "samples": 1364647,
+          "p99_us": 1763.856,
+          "p99_9_us": 1905.654,
+          "scheduled_p99_us": 1767.439,
+          "scheduled_p99_9_us": 1948.983,
+          "window_txn_s": 45487.7,
+          "rejected": 2292,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479248,
+          "p99_us": 952.813,
+          "p99_9_us": 1662.254,
+          "scheduled_p99_us": 1020.378,
+          "scheduled_p99_9_us": 1910.225,
+          "window_txn_s": 15974.933333333332,
+          "rejected": 1104,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478428,
+          "p99_us": 936.821,
+          "p99_9_us": 1669.847,
+          "scheduled_p99_us": 1004.819,
+          "scheduled_p99_9_us": 1927.759,
+          "window_txn_s": 15947.6,
+          "rejected": 1188,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 406971,
+          "p99_us": 1848.705,
+          "p99_9_us": 2013.206,
+          "scheduled_p99_us": 1848.705,
+          "scheduled_p99_9_us": 2013.206,
+          "window_txn_s": 13565.166666666666,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r1-v2",
+      "repeat": 1,
+      "policy": "cooperative",
+      "metrics": {
+        "All": {
+          "samples": 1296533,
+          "p99_us": 2121.733,
+          "p99_9_us": 2387.188,
+          "scheduled_p99_us": 2129.261,
+          "scheduled_p99_9_us": 2413.975,
+          "window_txn_s": 43216.8,
+          "rejected": 10982,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 474863,
+          "p99_us": 1690.615,
+          "p99_9_us": 2345.842,
+          "scheduled_p99_us": 1756.3,
+          "scheduled_p99_9_us": 2466.853,
+          "window_txn_s": 15828.533333333333,
+          "rejected": 5489,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 474123,
+          "p99_us": 1673.436,
+          "p99_9_us": 2362.747,
+          "scheduled_p99_us": 1739.168,
+          "scheduled_p99_9_us": 2537.46,
+          "window_txn_s": 15803.866666666667,
+          "rejected": 5493,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 347547,
+          "p99_us": 2262.958,
+          "p99_9_us": 2392.608,
+          "scheduled_p99_us": 2262.958,
+          "scheduled_p99_9_us": 2392.608,
+          "window_txn_s": 11584.4,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r1-v3",
+      "repeat": 1,
+      "policy": "linux-signal",
+      "metrics": {
+        "All": {
+          "samples": 1330013,
+          "p99_us": 1981.635,
+          "p99_9_us": 2180.982,
+          "scheduled_p99_us": 1983.325,
+          "scheduled_p99_9_us": 2188.902,
+          "window_txn_s": 44333.23333333333,
+          "rejected": 1750,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479507,
+          "p99_us": 121.875,
+          "p99_9_us": 1186.406,
+          "scheduled_p99_us": 584.771,
+          "scheduled_p99_9_us": 1485.879,
+          "window_txn_s": 15983.566666666668,
+          "rejected": 845,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478711,
+          "p99_us": 107.094,
+          "p99_9_us": 1129.21,
+          "scheduled_p99_us": 563.542,
+          "scheduled_p99_9_us": 1431.721,
+          "window_txn_s": 15957.033333333333,
+          "rejected": 905,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 371795,
+          "p99_us": 2099.306,
+          "p99_9_us": 2336.313,
+          "scheduled_p99_us": 2099.306,
+          "scheduled_p99_9_us": 2336.313,
+          "window_txn_s": 12392.633333333333,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r2-v3",
+      "repeat": 2,
+      "policy": "linux-signal",
+      "metrics": {
+        "All": {
+          "samples": 1330777,
+          "p99_us": 1982.608,
+          "p99_9_us": 2193.571,
+          "scheduled_p99_us": 1985.082,
+          "scheduled_p99_9_us": 2200.761,
+          "window_txn_s": 44358.76666666667,
+          "rejected": 1847,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479442,
+          "p99_us": 122.12,
+          "p99_9_us": 1213.209,
+          "scheduled_p99_us": 593.511,
+          "scheduled_p99_9_us": 1560.473,
+          "window_txn_s": 15981.4,
+          "rejected": 911,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478679,
+          "p99_us": 107.01,
+          "p99_9_us": 1199.147,
+          "scheduled_p99_us": 585.112,
+          "scheduled_p99_9_us": 1578.191,
+          "window_txn_s": 15955.966666666667,
+          "rejected": 936,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 372656,
+          "p99_us": 2095.599,
+          "p99_9_us": 2341.422,
+          "scheduled_p99_us": 2095.599,
+          "scheduled_p99_9_us": 2341.422,
+          "window_txn_s": 12421.4,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r2-v2",
+      "repeat": 2,
+      "policy": "cooperative",
+      "metrics": {
+        "All": {
+          "samples": 1295921,
+          "p99_us": 2122.186,
+          "p99_9_us": 2398.002,
+          "scheduled_p99_us": 2128.148,
+          "scheduled_p99_9_us": 2492.271,
+          "window_txn_s": 43196.86666666667,
+          "rejected": 11063,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 474660,
+          "p99_us": 1676.074,
+          "p99_9_us": 2444.751,
+          "scheduled_p99_us": 1744.842,
+          "scheduled_p99_9_us": 2708.193,
+          "window_txn_s": 15822.0,
+          "rejected": 5693,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 474245,
+          "p99_us": 1660.031,
+          "p99_9_us": 2375.721,
+          "scheduled_p99_us": 1729.041,
+          "scheduled_p99_9_us": 2610.563,
+          "window_txn_s": 15808.166666666666,
+          "rejected": 5370,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 347016,
+          "p99_us": 2264.296,
+          "p99_9_us": 2393.339,
+          "scheduled_p99_us": 2264.296,
+          "scheduled_p99_9_us": 2393.339,
+          "window_txn_s": 11566.7,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r2-v1",
+      "repeat": 2,
+      "policy": "wait",
+      "metrics": {
+        "All": {
+          "samples": 1362915,
+          "p99_us": 1773.16,
+          "p99_9_us": 1923.204,
+          "scheduled_p99_us": 1777.228,
+          "scheduled_p99_9_us": 2023.544,
+          "window_txn_s": 45430.03333333333,
+          "rejected": 2646,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479053,
+          "p99_us": 958.042,
+          "p99_9_us": 1799.585,
+          "scheduled_p99_us": 1028.664,
+          "scheduled_p99_9_us": 2031.712,
+          "window_txn_s": 15968.433333333332,
+          "rejected": 1300,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478269,
+          "p99_us": 941.183,
+          "p99_9_us": 1744.879,
+          "scheduled_p99_us": 1012.85,
+          "scheduled_p99_9_us": 2039.309,
+          "window_txn_s": 15942.3,
+          "rejected": 1346,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 405593,
+          "p99_us": 1858.03,
+          "p99_9_us": 2009.866,
+          "scheduled_p99_us": 1858.03,
+          "scheduled_p99_9_us": 2009.866,
+          "window_txn_s": 13519.3,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r3-v1",
+      "repeat": 3,
+      "policy": "wait",
+      "metrics": {
+        "All": {
+          "samples": 1362670,
+          "p99_us": 1770.217,
+          "p99_9_us": 1916.937,
+          "scheduled_p99_us": 1775.0,
+          "scheduled_p99_9_us": 1986.853,
+          "window_txn_s": 45421.8,
+          "rejected": 2429,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479128,
+          "p99_us": 958.28,
+          "p99_9_us": 1741.401,
+          "scheduled_p99_us": 1027.43,
+          "scheduled_p99_9_us": 2005.063,
+          "window_txn_s": 15970.933333333332,
+          "rejected": 1224,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478411,
+          "p99_us": 941.637,
+          "p99_9_us": 1779.168,
+          "scheduled_p99_us": 1010.654,
+          "scheduled_p99_9_us": 1985.795,
+          "window_txn_s": 15947.033333333333,
+          "rejected": 1205,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 405131,
+          "p99_us": 1856.971,
+          "p99_9_us": 1977.111,
+          "scheduled_p99_us": 1856.971,
+          "scheduled_p99_9_us": 1977.111,
+          "window_txn_s": 13503.833333333334,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r3-v2",
+      "repeat": 3,
+      "policy": "cooperative",
+      "metrics": {
+        "All": {
+          "samples": 1298923,
+          "p99_us": 2111.459,
+          "p99_9_us": 2388.208,
+          "scheduled_p99_us": 2117.025,
+          "scheduled_p99_9_us": 2417.892,
+          "window_txn_s": 43296.9,
+          "rejected": 9634,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 475511,
+          "p99_us": 1688.607,
+          "p99_9_us": 2467.107,
+          "scheduled_p99_us": 1752.175,
+          "scheduled_p99_9_us": 2577.972,
+          "window_txn_s": 15850.333333333334,
+          "rejected": 4841,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 474823,
+          "p99_us": 1665.017,
+          "p99_9_us": 2382.038,
+          "scheduled_p99_us": 1730.415,
+          "scheduled_p99_9_us": 2488.445,
+          "window_txn_s": 15827.433333333332,
+          "rejected": 4793,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 348589,
+          "p99_us": 2259.919,
+          "p99_9_us": 2385.032,
+          "scheduled_p99_us": 2259.919,
+          "scheduled_p99_9_us": 2385.032,
+          "window_txn_s": 11619.133333333333,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r3-v3",
+      "repeat": 3,
+      "policy": "linux-signal",
+      "metrics": {
+        "All": {
+          "samples": 1330385,
+          "p99_us": 1974.709,
+          "p99_9_us": 2182.223,
+          "scheduled_p99_us": 1976.307,
+          "scheduled_p99_9_us": 2194.568,
+          "window_txn_s": 44345.7,
+          "rejected": 1848,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479457,
+          "p99_us": 122.048,
+          "p99_9_us": 1184.932,
+          "scheduled_p99_us": 574.768,
+          "scheduled_p99_9_us": 1448.197,
+          "window_txn_s": 15981.9,
+          "rejected": 895,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478663,
+          "p99_us": 106.725,
+          "p99_9_us": 1139.514,
+          "scheduled_p99_us": 536.695,
+          "scheduled_p99_9_us": 1428.906,
+          "window_txn_s": 15955.433333333332,
+          "rejected": 953,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 372265,
+          "p99_us": 2095.895,
+          "p99_9_us": 2401.782,
+          "scheduled_p99_us": 2095.895,
+          "scheduled_p99_9_us": 2401.782,
+          "window_txn_s": 12408.366666666667,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r4-v3",
+      "repeat": 4,
+      "policy": "linux-signal",
+      "metrics": {
+        "All": {
+          "samples": 1330096,
+          "p99_us": 1977.1,
+          "p99_9_us": 2172.29,
+          "scheduled_p99_us": 1979.529,
+          "scheduled_p99_9_us": 2183.626,
+          "window_txn_s": 44336.0,
+          "rejected": 1903,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479396,
+          "p99_us": 121.792,
+          "p99_9_us": 1238.358,
+          "scheduled_p99_us": 581.847,
+          "scheduled_p99_9_us": 1590.836,
+          "window_txn_s": 15979.866666666667,
+          "rejected": 957,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478669,
+          "p99_us": 106.959,
+          "p99_9_us": 1190.041,
+          "scheduled_p99_us": 564.41,
+          "scheduled_p99_9_us": 1462.635,
+          "window_txn_s": 15955.633333333333,
+          "rejected": 946,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 372031,
+          "p99_us": 2096.071,
+          "p99_9_us": 2375.184,
+          "scheduled_p99_us": 2096.071,
+          "scheduled_p99_9_us": 2375.184,
+          "window_txn_s": 12400.5,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r4-v2",
+      "repeat": 4,
+      "policy": "cooperative",
+      "metrics": {
+        "All": {
+          "samples": 1296200,
+          "p99_us": 2120.103,
+          "p99_9_us": 2388.565,
+          "scheduled_p99_us": 2127.01,
+          "scheduled_p99_9_us": 2433.153,
+          "window_txn_s": 43205.86666666667,
+          "rejected": 10457,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 475094,
+          "p99_us": 1704.496,
+          "p99_9_us": 2407.973,
+          "scheduled_p99_us": 1769.527,
+          "scheduled_p99_9_us": 2602.235,
+          "window_txn_s": 15836.3,
+          "rejected": 5259,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 474417,
+          "p99_us": 1683.473,
+          "p99_9_us": 2338.958,
+          "scheduled_p99_us": 1750.729,
+          "scheduled_p99_9_us": 2531.027,
+          "window_txn_s": 15813.766666666666,
+          "rejected": 5198,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 346689,
+          "p99_us": 2265.129,
+          "p99_9_us": 2390.849,
+          "scheduled_p99_us": 2265.129,
+          "scheduled_p99_9_us": 2390.849,
+          "window_txn_s": 11555.8,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r4-v1",
+      "repeat": 4,
+      "policy": "wait",
+      "metrics": {
+        "All": {
+          "samples": 1362080,
+          "p99_us": 1774.602,
+          "p99_9_us": 1917.47,
+          "scheduled_p99_us": 1779.117,
+          "scheduled_p99_9_us": 1985.551,
+          "window_txn_s": 45402.166666666664,
+          "rejected": 2632,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479055,
+          "p99_us": 956.29,
+          "p99_9_us": 1755.249,
+          "scheduled_p99_us": 1023.078,
+          "scheduled_p99_9_us": 2003.977,
+          "window_txn_s": 15968.5,
+          "rejected": 1298,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478281,
+          "p99_us": 939.759,
+          "p99_9_us": 1731.082,
+          "scheduled_p99_us": 1008.694,
+          "scheduled_p99_9_us": 1936.159,
+          "window_txn_s": 15942.7,
+          "rejected": 1334,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 404744,
+          "p99_us": 1858.513,
+          "p99_9_us": 2015.163,
+          "scheduled_p99_us": 1858.513,
+          "scheduled_p99_9_us": 2015.163,
+          "window_txn_s": 13490.966666666667,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r5-v1",
+      "repeat": 5,
+      "policy": "wait",
+      "metrics": {
+        "All": {
+          "samples": 1361888,
+          "p99_us": 1777.016,
+          "p99_9_us": 1921.942,
+          "scheduled_p99_us": 1781.417,
+          "scheduled_p99_9_us": 1964.634,
+          "window_txn_s": 45395.73333333333,
+          "rejected": 2407,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479182,
+          "p99_us": 957.039,
+          "p99_9_us": 1687.995,
+          "scheduled_p99_us": 991.774,
+          "scheduled_p99_9_us": 1901.299,
+          "window_txn_s": 15972.733333333334,
+          "rejected": 1170,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478379,
+          "p99_us": 944.027,
+          "p99_9_us": 1699.988,
+          "scheduled_p99_us": 980.948,
+          "scheduled_p99_9_us": 1967.73,
+          "window_txn_s": 15945.966666666667,
+          "rejected": 1237,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 404327,
+          "p99_us": 1862.413,
+          "p99_9_us": 2002.46,
+          "scheduled_p99_us": 1862.413,
+          "scheduled_p99_9_us": 2002.46,
+          "window_txn_s": 13477.033333333333,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r5-v2",
+      "repeat": 5,
+      "policy": "cooperative",
+      "metrics": {
+        "All": {
+          "samples": 1299836,
+          "p99_us": 2105.584,
+          "p99_9_us": 2377.095,
+          "scheduled_p99_us": 2112.288,
+          "scheduled_p99_9_us": 2443.694,
+          "window_txn_s": 43327.066666666666,
+          "rejected": 9517,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 475679,
+          "p99_us": 1644.923,
+          "p99_9_us": 2350.499,
+          "scheduled_p99_us": 1711.121,
+          "scheduled_p99_9_us": 2582.142,
+          "window_txn_s": 15855.766666666666,
+          "rejected": 4673,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 474772,
+          "p99_us": 1632.606,
+          "p99_9_us": 2377.434,
+          "scheduled_p99_us": 1701.852,
+          "scheduled_p99_9_us": 2627.167,
+          "window_txn_s": 15825.6,
+          "rejected": 4844,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 349385,
+          "p99_us": 2249.032,
+          "p99_9_us": 2380.189,
+          "scheduled_p99_us": 2249.032,
+          "scheduled_p99_9_us": 2380.189,
+          "window_txn_s": 11645.7,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r5-v3",
+      "repeat": 5,
+      "policy": "linux-signal",
+      "metrics": {
+        "All": {
+          "samples": 1329339,
+          "p99_us": 1974.789,
+          "p99_9_us": 2176.032,
+          "scheduled_p99_us": 1977.501,
+          "scheduled_p99_9_us": 2191.384,
+          "window_txn_s": 44310.8,
+          "rejected": 3124,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 478823,
+          "p99_us": 125.358,
+          "p99_9_us": 1166.665,
+          "scheduled_p99_us": 571.752,
+          "scheduled_p99_9_us": 1614.211,
+          "window_txn_s": 15960.766666666666,
+          "rejected": 1529,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478021,
+          "p99_us": 110.584,
+          "p99_9_us": 1168.554,
+          "scheduled_p99_us": 554.582,
+          "scheduled_p99_9_us": 1627.801,
+          "window_txn_s": 15934.033333333333,
+          "rejected": 1595,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 372495,
+          "p99_us": 2090.833,
+          "p99_9_us": 2356.061,
+          "scheduled_p99_us": 2090.833,
+          "scheduled_p99_9_us": 2356.061,
+          "window_txn_s": 12416.0,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r6-v3",
+      "repeat": 6,
+      "policy": "linux-signal",
+      "metrics": {
+        "All": {
+          "samples": 1329814,
+          "p99_us": 1975.088,
+          "p99_9_us": 2174.44,
+          "scheduled_p99_us": 1977.239,
+          "scheduled_p99_9_us": 2179.572,
+          "window_txn_s": 44326.63333333333,
+          "rejected": 1920,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479414,
+          "p99_us": 121.938,
+          "p99_9_us": 1218.114,
+          "scheduled_p99_us": 527.442,
+          "scheduled_p99_9_us": 1473.596,
+          "window_txn_s": 15980.466666666667,
+          "rejected": 938,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478634,
+          "p99_us": 106.746,
+          "p99_9_us": 1182.797,
+          "scheduled_p99_us": 504.196,
+          "scheduled_p99_9_us": 1478.356,
+          "window_txn_s": 15954.466666666667,
+          "rejected": 982,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 371766,
+          "p99_us": 2093.709,
+          "p99_9_us": 2344.803,
+          "scheduled_p99_us": 2093.709,
+          "scheduled_p99_9_us": 2344.803,
+          "window_txn_s": 12391.7,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r6-v2",
+      "repeat": 6,
+      "policy": "cooperative",
+      "metrics": {
+        "All": {
+          "samples": 1296533,
+          "p99_us": 2118.176,
+          "p99_9_us": 2382.749,
+          "scheduled_p99_us": 2124.631,
+          "scheduled_p99_9_us": 2423.202,
+          "window_txn_s": 43217.23333333333,
+          "rejected": 10373,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 475233,
+          "p99_us": 1693.879,
+          "p99_9_us": 2314.123,
+          "scheduled_p99_us": 1762.893,
+          "scheduled_p99_9_us": 2573.675,
+          "window_txn_s": 15841.1,
+          "rejected": 5119,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 474362,
+          "p99_us": 1677.829,
+          "p99_9_us": 2304.302,
+          "scheduled_p99_us": 1747.181,
+          "scheduled_p99_9_us": 2538.184,
+          "window_txn_s": 15812.066666666668,
+          "rejected": 5254,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 346938,
+          "p99_us": 2266.106,
+          "p99_9_us": 2391.881,
+          "scheduled_p99_us": 2266.106,
+          "scheduled_p99_9_us": 2391.881,
+          "window_txn_s": 11564.066666666668,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "run_id": "slurm-three-policy-pilot-n4smf1uz-r6-v1",
+      "repeat": 6,
+      "policy": "wait",
+      "metrics": {
+        "All": {
+          "samples": 1362269,
+          "p99_us": 1773.218,
+          "p99_9_us": 1918.064,
+          "scheduled_p99_us": 1778.206,
+          "scheduled_p99_9_us": 2011.179,
+          "window_txn_s": 45408.53333333333,
+          "rejected": 2582,
+          "cancelled": 0
+        },
+        "NewOrder": {
+          "samples": 479036,
+          "p99_us": 955.416,
+          "p99_9_us": 1708.318,
+          "scheduled_p99_us": 1027.239,
+          "scheduled_p99_9_us": 2018.205,
+          "window_txn_s": 15967.866666666667,
+          "rejected": 1316,
+          "cancelled": 0
+        },
+        "Payment": {
+          "samples": 478350,
+          "p99_us": 940.058,
+          "p99_9_us": 1748.073,
+          "scheduled_p99_us": 1009.008,
+          "scheduled_p99_9_us": 2027.657,
+          "window_txn_s": 15945.0,
+          "rejected": 1266,
+          "cancelled": 0
+        },
+        "Q2": {
+          "samples": 404883,
+          "p99_us": 1856.947,
+          "p99_9_us": 1989.891,
+          "scheduled_p99_us": 1856.947,
+          "scheduled_p99_9_us": 1989.891,
+          "window_txn_s": 13495.666666666666,
+          "rejected": 0,
+          "cancelled": 0
+        }
+      }
+    }
+  ]
+}
