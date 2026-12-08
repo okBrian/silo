@@ -6,9 +6,7 @@ This CS 6400 project adapts PreemptDB's scheduling design to Silo and compares *
 
 - **Reused engine:** [Silo](https://github.com/stephentu/silo), baseline `cc11ca1ea949ef266ee12a9b1c310392519d9e3b`. Transaction execution, concurrency control, TPC-C tables/loaders, and New-Order/Payment logic build on this engine.
 - **Reused index:** [Masstree](https://github.com/kohler/masstree-beta), pinned revision `1150824e6a10a0384ba4bfed6b916ce62f96315f`, under [masstree/](masstree/).
-- **Research reference:** [PreemptDB](https://github.com/sfu-dis/preemptdb), inspected revision `55823979233ecd833f1f4e10848de5e9bc0af667`. Its scheduling mechanisms and Q2 workload informed this port. The [source audit](replication/docs/source-map.md) records the correspondence and deviations; this project uses Silo rather than the reference engine.
-
-**NEW** below means a project addition relative to the Silo baseline. **MODIFIED** means an existing Silo file extended by this project. These labels describe the team's code contributions; they do not assign individual authorship. Upstream attribution and licensing are retained in [LICENSE](LICENSE) and dependency files.
+- **Research reference:** [PreemptDB](https://github.com/sfu-dis/preemptdb), inspected revision `55823979233ecd833f1f4e10848de5e9bc0af667`.
 
 ## Report implementation → code
 
@@ -41,7 +39,7 @@ The retained experiment is **Slurm job 7623193**, batch `slurm-three-policy-pilo
 
 ### Key results
 
-The following cells are **minimum–maximum across the six per-run measurement values**, not averaged or pooled percentiles. Values come from [comparison.json](silo-slurm/pilot-7623193.czeymK/comparison.json); the [analysis CSV](silo-slurm/pilot-7623193.czeymK/analysis/queued-summary.csv) retains every run and transaction type.
+The following cells are **minimum–maximum across the six per-run measurement values**, not averaged or pooled percentiles. Values come from [comparison.json](silo-slurm/pilot-7623193.czeymK/comparison.json).
 
 | Policy | New-Order p99 (µs) | Payment p99 (µs) | Total commits/s | Q2 commits/s | Rejected requests/run |
 | --- | ---: | ---: | ---: | ---: | ---: |
