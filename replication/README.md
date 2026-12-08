@@ -1,38 +1,24 @@
 # PreemptDB replication on Silo
 
-This directory contains the CS 6400 project roadmap, PACE workflow, and evidence collected so far.
+This directory contains implementation notes, test evidence, and earlier project plans. Start with the [root README](../README.md) for the final report's code and result mapping. The final native experiment is [PACE job 7623193](../silo-slurm/pilot-7623193.czeymK/).
 
-The [final-project plan](NATIVE_SIGNAL_REPLICATION_PLAN.md) uses
-`final/STATE.json` and `final/steps/` to track work. The AI runs the
-implementation checks and records results for each numbered step.
+## Collect a new PACE batch
 
-For a Georgia Tech PACE pilot, stage this checkout, including the new
-`scrpt/` files, and its initialized pinned Masstree submodule on PACE.
-From the staged repository root, the following uses the account settings
-recorded for the earlier course job:
+Stage the checkout and its initialized Masstree submodule on PACE, then load the required compiler and libraries. From the repository root, use the report's six repetitions and 10,000-read Cooperative interval:
 
 ```sh
-sbatch -A coc -p coc-cpu --qos=coc-ice scrpt/slurm_three_policy.sbatch "$PWD" 8
+SILO_REPEATS=6 SILO_YIELD_INTERVAL=10000 \
+  sbatch --export=ALL -A coc -p coc-cpu --qos=coc-ice \
+  scrpt/slurm_three_policy.sbatch "$PWD" 8
 ```
 
-Use the account, partition, and QoS assigned to your PACE allocation if they
-differ. Load the necessary compiler and library modules on PACE before
-submission. The
-second argument is the worker count. Request at least one additional physical
-core for the producer with `--cpus-per-task` when changing it. The defaults
-request nine CPUs, 32 GiB, and two hours for eight workers. The job selects
-distinct allocated cores on one socket and NUMA node, builds a separate
-checkout, and runs three matched repetitions of Wait, Cooperative, and
-Linux-signal. The default Cooperative interval is 64 reads, matching the
-local pilot. Set `SILO_YIELD_INTERVAL=10000` in the submission environment
-for the paper's interval.
+Replace the account, partition, and QoS with those assigned to your allocation. The second argument is the worker count. The script requests nine CPUs, 32 GiB, and two hours by default. If you change the worker count, request at least one additional physical core for the producer with `--cpus-per-task`. The script selects distinct cores on one socket/NUMA node, builds a separate checkout, and runs Wait, Cooperative, and Linux-signal. Without the environment overrides above, it uses three repetitions and a 64-read Cooperative interval.
 
-Results are saved under `silo-slurm-results/` in the submission directory,
-or under `SILO_RESULTS_ROOT` if set. Each job directory contains `res.txt`,
-the captured source diff, topology and build records, raw runs, accounting,
-and `comparison.json`. These are pilot results. Host qualification, actual
-NUMA page placement, and the full correctness matrix require separate
-verification before final claims.
+New results go to `silo-slurm-results/` or `SILO_RESULTS_ROOT`. A complete collection includes raw request logs, configuration, source/build records, and accounting/comparison outputs. The committed job 7623193 folder omits the raw request logs and executable. See the root README for what can be checked from the saved files.
+
+## Earlier plans and validation
+
+The links below include historical plans and local validation, not additional final native performance runs. The [signal-based plan](NATIVE_SIGNAL_REPLICATION_PLAN.md), `final/STATE.json`, and `final/steps/` retain their recorded progress status.
 
 - [Implementation roadmap](IMPLEMENTATION_PLAN.md)
 - [Progress tracker](IMPLEMENTATION_STATUS.md)
@@ -54,4 +40,4 @@ verification before final claims.
 - [PACE benchmark logs](results/pace-runs/6791465/) and [test rerun logs](results/pace-runs/6791730/)
 - [Local smoke validation](results/i04-local-validation/README.md)
 
-The PACE benchmark completed all ten runs, and the separate test job passed after adapting CPU selection to the Slurm allocation. UINTR qualification is in progress. The experiment job applies its compatibility changes to a temporary build copy and writes a diff into the run directory.
+The older stock-Silo PACE benchmark completed ten runs, and a separate test job passed after adapting CPU selection to the Slurm allocation. These precede the final scheduling experiment. No successful UINTR delivery is recorded; the final report evaluates Linux signals instead.

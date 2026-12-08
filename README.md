@@ -1,78 +1,81 @@
 # Signal-assisted transaction scheduling in Silo
 
-This CS 6400 project adapts PreemptDB's scheduling design to Silo and compares **Wait**, **Cooperative**, and **Linux-signal** scheduling. This README maps the report's implementation and evaluation topics to code and to the retained PACE Slurm results in [silo-slurm/pilot-7623193.czeymK](silo-slurm/pilot-7623193.czeymK/).
+This CS 6400 project implements Wait, Cooperative, and Linux-signal scheduling in Silo. The final report uses the native PACE experiment in [silo-slurm/pilot-7623193.czeymK](silo-slurm/pilot-7623193.czeymK/). The tables below link report sections to the code and results.
 
-## Original code and project contributions
+## Sources and contributions
 
-- **Reused engine:** [Silo](https://github.com/stephentu/silo), baseline `cc11ca1ea949ef266ee12a9b1c310392519d9e3b`. Transaction execution, concurrency control, TPC-C tables/loaders, and New-Order/Payment logic build on this engine.
-- **Reused index:** [Masstree](https://github.com/kohler/masstree-beta), pinned revision `1150824e6a10a0384ba4bfed6b916ce62f96315f`, under [masstree/](masstree/).
-- **Research reference:** [PreemptDB](https://github.com/sfu-dis/preemptdb), inspected revision `55823979233ecd833f1f4e10848de5e9bc0af667`.
+- [Silo](https://github.com/stephentu/silo), base `cc11ca1ea949ef266ee12a9b1c310392519d9e3b`: reused storage engine, transaction processing, TPC-C tables/loaders, and New-Order/Payment logic.
+- [Masstree](https://github.com/kohler/masstree-beta), revision `1150824e6a10a0384ba4bfed6b916ce62f96315f`: reused index, included as the [masstree/](masstree/) Git submodule.
+- [PreemptDB](https://github.com/sfu-dis/preemptdb), inspected revision `55823979233ecd833f1f4e10848de5e9bc0af667`: reference for scheduling and the Q2 workload. We ported the design into Silo; these experiments do not run the original ERMIA-based engine. 
 
-## Report implementation → code
+**NEW** means added by this project relative to the Silo base; **MODIFIED** means an existing Silo file was extended. The original [LICENSE](LICENSE) and source notices remain in place.
 
-| Report component | Relevant code and symbols | Contribution and role |
+## Sections 2.2–2.3: implementation
+
+| Component | Files and entry points | Contribution |
 | --- | --- | --- |
-| Independent arrivals, queues, and request accounting | [request_driver.h](benchmarks/request_driver.h), [request_driver.cc](benchmarks/request_driver.cc): `queued::Request`, `queued::Driver`, `produce()`, `run_prepared_worker()`, `write_results()` | **NEW.** Generates scheduled short requests independently of workers; implements bounded queues, stable request/input identity across retries, rejection/cancellation outcomes, and per-request timing. |
-| Wait and Cooperative schedulers | [request_driver.cc](benchmarks/request_driver.cc): `Driver::run_prepared_worker()`, `Driver::on_record_read()`; [dbtest.cc](benchmarks/dbtest.cc) | Driver **NEW**, CLI **MODIFIED**. Wait prioritizes short work at transaction boundaries. Cooperative checks completed Q2 reads at the configured interval and can serve short work before resuming Q2. |
-| Context switching and protected execution | [worker_context.h](benchmarks/worker_context.h), [worker_context.cc](benchmarks/worker_context.cc): `WorkerContext::resume()`, `yield()`, `checkpoint()`; [bench_txn_context.h](benchmarks/bench_txn_context.h): `bench_txn_context`; [preemption.h](preemption.h): `ScopedNonPreemptible`, `SiloOperationRegion` | **NEW.** Guarded alternate stack and glibc context switching; separate transaction storage/arenas; nested protection against switching through unsafe engine operations. |
-| Integration with Silo transactions | [bench.cc](benchmarks/bench.cc): `bench_worker::run()`; [bench.h](benchmarks/bench.h); [ndb_wrapper.h](benchmarks/ndb_wrapper.h), [ndb_wrapper_impl.h](benchmarks/ndb_wrapper_impl.h) | **MODIFIED.** Connects the queued driver to real workers, preserves low-priority state across high-priority service, protects index/transaction operations, and retains cleanup on failed attempts. The underlying transaction/index engine is reused. |
-| Mixed New-Order/Payment/Q2 workload | [tpcc.cc](benchmarks/tpcc.cc): `tpcc_worker::prepare_queued_request()`; [tpcc_q2.h](benchmarks/tpcc_q2.h): `tpcc_q2::Tables::load()`, `run()` | TPC-C adapter **MODIFIED**, Q2 file **NEW**. Reuses Silo short-transaction logic and stock/item indexes. Adds read-only snapshot Q2 and deterministic checksums. `q2_min_stock_v1` corrects the inspected reference's minimum-selection behavior, retains the first tie, and skips empty supplier mappings; it is a documented workload adaptation. |
-| Linux-signal capture and resumption | [signal_backend.h](benchmarks/signal_backend.h), [signal_backend.cc](benchmarks/signal_backend.cc): `SignalBackend::send()`, `window()`, `handler()`, `landing()`; [request_driver.cc](benchmarks/request_driver.cc): `Driver::on_record_read()` | **NEW.** Sends worker signals and captures/restores kernel signal-frame state inside audited assembly windows after completed Q2 reads. Counts actual captures separately from voluntary fallback service. See the [signal contract](replication/docs/linux-signal-backend.md). |
-| Batched notifications and starvation budget | [request_driver.cc](benchmarks/request_driver.cc): producer publication, `deliver_notification()`, high-service loop; [starvation_budget.h](benchmarks/starvation_budget.h): `StarvationBudget::begin_low()`, `charge_high()`, `starved()` | **NEW.** Publishes batches, treats notifications as hints to inspect queues, and checks the high-service budget at admission/checkpoints and between short requests. This batch uses the default 100% threshold; it does not establish effects of other thresholds. |
-| Placement and build integration | [bench.cc](benchmarks/bench.cc): `place_queued_thread()`; [dbtest.cc](benchmarks/dbtest.cc); [Makefile](Makefile) | **MODIFIED.** Adds explicit worker/producer CPU placement, scheduling flags, and `WORKER_CONTEXTS=1` build targets. |
+| Request generation, queues, retries, and outcomes | [request_driver.h](benchmarks/request_driver.h): `queued::Request`, `queued::Driver`; [request_driver.cc](benchmarks/request_driver.cc): `produce()`, `run_prepared_worker()`, `write_results()` | **NEW.** Independent scheduled arrivals, bounded queues, stable inputs/timestamps across retries, and commit/rejection/cancellation records. |
+| Wait and Cooperative | [request_driver.cc](benchmarks/request_driver.cc): `Driver::run_prepared_worker()`, `Driver::on_record_read()`; [dbtest.cc](benchmarks/dbtest.cc) | Driver **NEW**, CLI **MODIFIED**. Wait serves short work at transaction boundaries. Cooperative can pause Q2 at the configured read interval. |
+| Context state and protected operations | [worker_context.cc](benchmarks/worker_context.cc): `WorkerContext::resume()`, `yield()`; [bench_txn_context.h](benchmarks/bench_txn_context.h); [preemption.h](preemption.h): `ScopedNonPreemptible`, `SiloOperationRegion` | **NEW.** Alternate stack, POSIX context switching, per-context transaction buffers/arenas, and nested regions that prevent unsafe switches. |
+| Silo integration | [bench.cc](benchmarks/bench.cc): `bench_worker::run()`; [bench.h](benchmarks/bench.h); [ndb_wrapper.h](benchmarks/ndb_wrapper.h), [ndb_wrapper_impl.h](benchmarks/ndb_wrapper_impl.h) | **MODIFIED.** Connects the driver to workers and protects engine operations while Q2 is paused. The underlying storage engine is reused. |
+| Mixed workload and Q2 | [tpcc.cc](benchmarks/tpcc.cc): `tpcc_worker::prepare_queued_request()`; [tpcc_q2.h](benchmarks/tpcc_q2.h): `tpcc_q2::Tables::load()`, `run()` | TPC-C adapter **MODIFIED**, Q2 file **NEW**. Reuses New-Order/Payment and adds read-only `q2_min_stock_v1`, minimum-stock selection, empty-list handling, and result checksums. |
+| Signal capture and resumption | [signal_backend.cc](benchmarks/signal_backend.cc): `SignalBackend::send()`, `window()`, `handler()`, `landing()`; `Driver::on_record_read()` above | **NEW.** SIGUSR2 capture in assembly windows after Q2 reads, frame restoration, and a separately counted voluntary fallback. See the [signal contract](replication/docs/linux-signal-backend.md). |
+| Batching and starvation budget | [request_driver.cc](benchmarks/request_driver.cc): `produce()`, `deliver_notification()`, high-priority service loop; [starvation_budget.h](benchmarks/starvation_budget.h): `StarvationBudget` | **NEW.** Batch publication and elapsed-time budget checks at admission, checkpoints, and between high-priority requests. |
+| CPU placement and build | [bench.cc](benchmarks/bench.cc): `place_queued_thread()`; [dbtest.cc](benchmarks/dbtest.cc); [Makefile](Makefile) | **MODIFIED.** Worker/producer affinity, scheduling options, and context-enabled build targets. |
 
-Linux-signal is the implementation evaluated here. It captures only within restricted windows and can fall back to voluntary switching. These measurements do not measure Intel UINTR delivery or arbitrary-instruction preemption.
+Signal captures are restricted to the documented windows. The implementation also checks queues in software and can switch voluntarily; it does not reproduce arbitrary-instruction UINTR preemption. The final experiment uses the 100% budget threshold and does not test restrictive-budget fairness.
 
-## Report evaluation → Slurm experiment
+## Sections 3–4: experiment and results
 
-The retained experiment is **Slurm job 7623193**, batch `slurm-three-policy-pilot-n4smf1uz`, collected December 7, 2026. All evidence links below refer to this batch, rather than the older emulated-Linux milestone experiments.
+The report uses **Slurm job 7623193**, collected on December 7, 2026. [config.json](silo-slurm/pilot-7623193.czeymK/config.json) records eight workers/warehouses, six repetitions per policy, four short requests per worker every millisecond, five seconds of warmup, 30 seconds of measurement, and a 30-second drain limit. Cooperative uses **10,000 reads**, overriding the runner script's default of 64.
 
-| Experimental setting | Saved value / source |
-| --- | --- |
-| Host | Intel Xeon Gold 6226 at 2.70 GHz; RHEL 9.8, x86-64 Linux; Spack GCC 12.3.0, glibc 2.34. [environment.txt](silo-slurm/pilot-7623193.czeymK/environment.txt) |
-| Placement | Eight workers on CPUs 1–8, producer on CPU 0, requested NUMA node 0. [placement.json](silo-slurm/pilot-7623193.czeymK/placement.json). Requested memory binding does not independently verify page placement. |
-| Workload | Eight warehouses; mixed New-Order, Payment, and `q2_min_stock_v1`; four high-priority arrivals per worker every 1,000 µs; global capacity four per worker and worker capacity four. [config.json](silo-slurm/pilot-7623193.czeymK/config.json) |
-| Policies and repetitions | Six repetitions per policy, 18 runs total; seeds shared within repetitions. Actual invocation order is in `batch.json` under `run_ids`; variant IDs are v1 = Wait, v2 = Cooperative, v3 = Linux-signal. |
-| Timing and interval | Five-second warmup, 30-second measurement, 30-second drain limit; Cooperative interval **10,000** completed reads. Saved configuration overrides the script's default interval of 64. |
-| Tested binary | `MODE=perf MYSQL=0 BDB=0 WORKER_CONTEXTS=1`, `-O1 -funroll-loops -fno-omit-frame-pointer`. Binary SHA-256 `d3b5b2a95aeeb5a648ee7c93203a98081d161cb9b641274ea984c238c3ef58c6`. |
-| Tested source | Silo base `18a02daa4e0c102a0682e662db0a2354ab2ef5e5` plus saved patches; dependency revision and build metadata in [batch.json](silo-slurm/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/batch.json). The current checkout can differ from this tested source. |
+[environment.txt](silo-slurm/pilot-7623193.czeymK/environment.txt) records the Xeon Gold 6226 host, RHEL 9.8, GCC 12.3.0, and glibc 2.34. [placement.json](silo-slurm/pilot-7623193.czeymK/placement.json) selects CPUs 1–8 for workers and CPU 0 for the producer, with requested memory binding to NUMA node 0. Physical page residency was not measured.
 
-### Key results
+The measured build used `-O1 -funroll-loops -fno-omit-frame-pointer`, `MODE=perf`, `MYSQL=0`, `BDB=0`, and `WORKER_CONTEXTS=1`. [batch.json](silo-slurm/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/batch.json) records source base `18a02da`, patches, commands, run order, and binary SHA-256 `d3b5b2a95aeeb5a648ee7c93203a98081d161cb9b641274ea984c238c3ef58c6`. Later branch commits were not part of that measured executable.
 
-The following cells are **minimum–maximum across the six per-run measurement values**, not averaged or pooled percentiles. Values come from [comparison.json](silo-slurm/pilot-7623193.czeymK/comparison.json).
+### Report figures and tables
 
-| Policy | New-Order p99 (µs) | Payment p99 (µs) | Total commits/s | Q2 commits/s | Rejected requests/run |
+All result paths below are under [the native pilot folder](silo-slurm/pilot-7623193.czeymK/). Variant IDs are `v1=Wait`, `v2=Cooperative`, and `v3=Linux-signal`. `r1` through `r6` identify repetitions.
+
+| Report item | Implementation or script | Evidence and calculation |
+| --- | --- | --- |
+| Figure 1: comparison with the paper's Figure 10 | [run.py](replication/experiments/run.py), [analyze.py](replication/experiments/analyze.py) (**NEW**) | [analysis/queued-summary.csv](silo-slurm/pilot-7623193.czeymK/analysis/queued-summary.csv): select `phase=measurement` and `type=NewOrder` or `Q2`. Use the median of six run-level `end_to_end_p50_us`, `end_to_end_p90_us`, `end_to_end_p99_us`, and `end_to_end_p99_9_us`; divide by 1,000 for milliseconds. Min/max across runs give the plotted ranges. Original values are the rounded labels in [PreemptDB Figure 10](https://www.cs.sfu.ca/~tzwang/preemptdb.pdf). Plotting is in the separately submitted report's LaTeX. |
+| Table 1: New-Order, Payment, and Q2 latency | `analyze.py::distribution()`, `queued_group()` | Same CSV, measurement rows for each transaction type; median of the six run-level percentiles in microseconds. [analysis.json](silo-slurm/pilot-7623193.czeymK/analysis/analysis.json) retains the parsed results. |
+| Table 2: throughput, rejections, and aborts | `analyze.py::queued_group()`; [compare_local_pilot.py](scrpt/compare_local_pilot.py) (**NEW**) | Same CSV: median `window_throughput_txn_s` for `type=All` or `Q2`, divided by 1,000 for ktxn/s. Sum short-request `rejected` / sum short-request `generated` gives rejection rate. Sum `type=All` aborted attempts across repetitions. |
+| Admission, draining, and matched inputs | [verify_study.py](scrpt/verify_study.py): `verify_batch()`; `compare_local_pilot.py` (**NEW**) | [accounting.json](silo-slurm/pilot-7623193.czeymK/accounting.json) records accounting checks for 18 runs; [comparison.json](silo-slurm/pilot-7623193.czeymK/comparison.json) records six matching-input/settings checks. These are saved checker outputs. |
+| Signal captures, fallbacks, and Q2 resumptions | `SignalBackend` and `Driver` above | Per-run `stderr.log` under [the batch directory](silo-slurm/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/). Sum `notifications phase=measurement` counters across workers and runs. Signal totals: 1,407,922 captures, 13,516 voluntary fallbacks, and 1,421,438 handoffs/resumptions. Cooperative records zero within-Q2 handoffs. |
+
+The report uses **medians of six run-level values**, not pooled request percentiles:
+
+| Policy | New-Order p99 (µs) | New-Order p99.9 (µs) | All ktxn/s | Q2 ktxn/s | Short requests rejected (%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Wait | 952.813–958.280 | 936.821–944.027 | 45,395.7–45,487.7 | 13,477.0–13,565.2 | 2,292–2,646 |
-| Cooperative | 1,644.923–1,704.496 | 1,632.606–1,683.473 | 43,196.9–43,327.1 | 11,555.8–11,645.7 | 9,517–11,063 |
-| Linux-signal | 121.792–125.358 | 106.725–110.584 | 44,310.8–44,358.8 | 12,391.7–12,421.4 | 1,750–3,124 |
+| Wait | 956.7 | 1,724.9 | 45.42 | 13.50 | 0.260 |
+| Cooperative | 1,689.6 | 2,379.2 | 43.22 | 11.58 | 1.077 |
+| Linux-signal | 122.0 | 1,199.8 | 44.33 | 12.40 | 0.215 |
 
-Linux-signal has lower committed-request short-transaction p99 in these runs, while Wait has higher total and Q2 throughput. Rejections must be considered alongside latency; they are excluded from committed-request percentile samples. These are observations from this host and workload, with no statistical-significance claim.
+Latency includes retries and drain completions for committed requests. Throughput counts only commits before the measurement cutoff. Rejected requests are excluded from latency, so rejection rates are reported separately. [queued-summary.md](silo-slurm/pilot-7623193.czeymK/analysis/queued-summary.md) lists each run.
 
-### Evidence for each report figure or table
+The uploaded pilot contains summaries, manifests, source patches, and worker logs. 
 
-Use the following sources for the corresponding evaluation topic, regardless of the final report's figure numbering.
+## Tests and earlier results
 
-| Figure/table topic | Scripts and configuration | Retained result files and interpretation |
-| --- | --- | --- |
-| Experimental setup and policy comparison | **NEW:** [slurm_three_policy.sbatch](scrpt/slurm_three_policy.sbatch), [slurm_make_config.py](scrpt/slurm_make_config.py): `select_cpus()`, `make_config()`; [build_native.sh](scrpt/build_native.sh) | [config.json](silo-slurm/pilot-7623193.czeymK/config.json), [environment.txt](silo-slurm/pilot-7623193.czeymK/environment.txt), [placement.json](silo-slurm/pilot-7623193.czeymK/placement.json), [res.txt](silo-slurm/pilot-7623193.czeymK/res.txt). These record settings, topology, and build/job execution. |
-| New-Order/Payment latency, including p99 and p99.9 | **NEW:** [run.py](replication/experiments/run.py), [analyze.py](replication/experiments/analyze.py), [compare_local_pilot.py](scrpt/compare_local_pilot.py) | [queued-summary.csv](silo-slurm/pilot-7623193.czeymK/analysis/queued-summary.csv): select `phase=measurement`, `type=NewOrder` or `Payment`, then `end_to_end_p99_us` or `end_to_end_p99_9_us`. [comparison.json](silo-slurm/pilot-7623193.czeymK/comparison.json) groups metrics by policy/repetition and retains scheduled-arrival latency separately. |
-| Overall throughput and Q2 progress | Same runner/analyzer, and the Q2 implementation above | Same CSV: select measurement rows with `type=All` or `Q2`, then `window_throughput_txn_s`. [queued-summary.md](silo-slurm/pilot-7623193.czeymK/analysis/queued-summary.md) is the readable per-run table. |
-| Rejections, drain, and complete accounting | **NEW:** [verify_study.py](scrpt/verify_study.py): `verify_batch()`; `analyze.py` | [accounting.json](silo-slurm/pilot-7623193.czeymK/accounting.json) records successful accounting checks for all 18 runs, while explicitly leaving native acceptance pending. CSV columns include `rejected`, `cancelled`, `drain_commits`, and `reconciled`. |
-| Matched workload/settings across policies | **NEW:** [compare_local_pilot.py](scrpt/compare_local_pilot.py) | [comparison.json](silo-slurm/pilot-7623193.czeymK/comparison.json): all six `checks` record `matched_inputs_and_settings=true`. This is a saved checker result; its scope string retains the generic exploratory-pilot qualification wording. |
-| Actual signal captures, fallback service, and return counts | `SignalBackend` and `Driver` above; the runner captures worker diagnostics | Per-run `stderr.log` files under [the batch directory](silo-slurm/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/). Filter `notifications phase=measurement`; sum worker counters such as `async_captures`, `voluntary_fallbacks`, `switches`, and `low_resumes`. Signal sends/handlers alone are not capture counts. |
+- [tpcc_mixed_test.cc](replication/tests/tpcc_mixed_test.cc): Q2 fixtures, real transaction adapters, paused-query checks, and rollback cases.
+- [worker_context_test.cc](replication/tests/worker_context_test.cc), [silo_context_test.cc](replication/tests/silo_context_test.cc), [signal_backend_test.cc](replication/tests/signal_backend_test.cc): context isolation and continuation checks.
+- [validate_batched_notifications.sh](replication/tests/validate_batched_notifications.sh), [validate_starvation.sh](replication/tests/validate_starvation.sh), [validate_signal_backend.sh](replication/tests/validate_signal_backend.sh): build/run recipes for component checks.
+- [scrpt/validate_native.sh](scrpt/validate_native.sh): runs signal-backend validation in a separate Linux checkout.
 
-Latency uses nearest-rank quantiles over committed requests, including drain completions. End-to-end latency is finish minus generation; scheduled latency is finish minus scheduled arrival. Throughput counts only commits before the measurement cutoff and divides by 30 seconds. Keep warmup rows separate and compare matching repetitions; do not average per-run percentiles.
+These test files are project additions. Earlier local validation is indexed in [replication/README.md](replication/README.md). The final PACE job built test programs but does not record running the full correctness suite. Earlier plans and report drafts under `replication/` are not the final submitted paper or new native performance results.
 
-### Locating exact runs and source changes
+## Run a new experiment
 
-The [batch directory](silo-slurm/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/) contains `batch.json`, [silo.diff](silo-slurm/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/silo.diff), [masstree.diff](silo-slurm/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/masstree.diff), and one directory per run. For example, repetition 1 Linux-signal is [r1-v3/manifest.json](silo-slurm/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/slurm-three-policy-pilot-n4smf1uz-r1-v3/manifest.json), with its [worker diagnostics](silo-slurm/pilot-7623193.czeymK/experiments/slurm-three-policy-pilot-n4smf1uz/slurm-three-policy-pilot-n4smf1uz-r1-v3/stderr.log). Each manifest records the exact command, policy, seeds, workload, phase lengths, CPU placement, and exit status.
+Use an x86-64 Linux/glibc PACE allocation with at least nine physical cores on one socket. Initialize Masstree from the repository root:
 
-The retained upload includes analysis outputs and run metadata. Per-request `stdout.log` files and generated binaries/build directories are absent. The saved CSV/JSON supports inspecting the reported results; replaying analysis or the input-matching checks from individual requests requires recovering raw logs from the original run archive or collecting a new batch.
+```sh
+git config submodule.masstree.url https://github.com/kohler/masstree-beta.git
+git submodule update --init masstree
+```
 
-## Reproduce the experiment
-
-On a suitably provisioned x86-64 Linux/glibc PACE allocation, initialize the pinned Masstree submodule and load the compiler/library modules required by [build_native.sh](scrpt/build_native.sh). From the repository root, the following requests the saved repetition count and Cooperative interval:
+The project-added [slurm_three_policy.sbatch](scrpt/slurm_three_policy.sbatch) runs the collection, and [slurm_make_config.py](scrpt/slurm_make_config.py) selects cores and writes its configuration. Load the compiler and libraries required by [build_native.sh](scrpt/build_native.sh). The job also requires `numactl`, `taskset`, and `autoreconf`. Submit with your PACE account settings; this example matches the report's repetition count and Cooperative interval:
 
 ```sh
 SILO_REPEATS=6 SILO_YIELD_INTERVAL=10000 \
@@ -80,9 +83,9 @@ SILO_REPEATS=6 SILO_YIELD_INTERVAL=10000 \
   scrpt/slurm_three_policy.sbatch "$PWD" 8
 ```
 
-Use the account, partition, and QoS assigned to your allocation. The script selects eight worker cores and a separate producer core on one socket/NUMA node, builds a separate checkout, collects runs, analyzes them, and writes accounting/comparison files. Default phase lengths match the saved 5/30/30-second settings. Outputs go under `silo-slurm-results/` unless `SILO_RESULTS_ROOT` is set. A new run records its own source revision, binary identity, and CPU selection.
+The script builds a separate checkout and writes new results to `silo-slurm-results/` (or `SILO_RESULTS_ROOT`). It records the new source, binary, placement, and configuration; a new collection is not a replay of the original batch.
 
-For a **complete** batch containing raw stdout and stderr logs, regenerate analysis with:
+For a complete batch that includes raw stdout/stderr, regenerate the analysis with:
 
 ```sh
 python3 -B replication/experiments/analyze.py --output /tmp/silo-analysis \
@@ -93,7 +96,9 @@ python3 -B scrpt/compare_local_pilot.py /path/to/complete/batch \
   /tmp/silo-analysis/queued-summary.csv --output /tmp/silo-comparison.json
 ```
 
-Further runner details are in [replication/experiments/README.md](replication/experiments/README.md). The upstream build and benchmark instructions are retained below.
+## AI assistance
+
+ChatGPT provided  assistance with the project-added request driver, context/signal support, Q2 adaptation, tests, experiment and analysis scripts, and documentation. These additions and modifications are identified above; the original Silo engine and Masstree are external code. The final report describes the verification performed and its limits.
 
 ---
 

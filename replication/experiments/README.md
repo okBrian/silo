@@ -2,15 +2,11 @@
 
 The runner accepts a named JSON configuration and an already built `dbtest`. Use Python 3.8 or newer for the runner, analyzer, and tests. SVG plotting additionally uses ReportLab (`reportlab==4.4.9` was used for the saved plots). Run the examples from the Silo checkout root.
 
-For the MAC-05 clean-build and paired smoke commands, archive replay, and the planned
-native three-policy collection, use [the host workflow](HOST_WORKFLOW.md). The
-[Figure 10 target](plans/figure10.json) is a planning artifact: Preemptive execution,
-individual worker/sender pinning and the final policy-order schedule are pending.
-The [MAC-05 evidence](../results/mac05-workflow/README.md) records what actually ran.
+For the final native three-policy experiment and report mapping, use the [root README](../../README.md). The [Figure 10 target](plans/figure10.json) and [host workflow](HOST_WORKFLOW.md) are earlier planning/development documents. The [MAC-05 evidence](../results/mac05-workflow/README.md) records the earlier local runs.
 
-## Reproduce the archived results
+## Reanalyze older results
 
-These commands read the existing PACE and I06 archives.
+These examples require the original raw PACE/I06 logs. Some raw files, including `queued-w1.tsv` and `queued-w2.tsv`, are absent from this checkout. Recover those inputs before using these commands. The final report uses job 7623193 instead; its committed summaries are available, but its per-request logs are also absent.
 
 ```sh
 output_dir=$(mktemp -d)
@@ -47,7 +43,7 @@ Use [queued-cooperative-smoke.json](configs/queued-cooperative-smoke.json) with 
 
 Each batch has a unique directory and a `batch.json` containing the full configuration, host and Slurm job, Silo and initialized Masstree revisions, tracked diffs and hashes, binary hash, and build information. Use a committed source tree or retain the recorded patches and any untracked build inputs. Each planned invocation has its own directory and manifest with the exact argument vector, seeds, phase durations and exit status. Stdout and stderr are kept even when an invocation fails. The wall timeout includes loading and both possible queued drain windows. The runner returns nonzero if any invocation fails. A terminated batch retains its last saved state for each invocation, including planned invocations.
 
-Variants inherit the allocation's CPU mask by default. Set an optional `cpus` list on a variant to restrict its process and threads to an allocated subset using Linux `taskset`. The current benchmark modes leave individual workers and the producer unpinned, so their fixed CPU IDs are null. The stock runtime reported by verbose `dbtest` is captured separately from the configured measurement and the runner's total wall time.
+Variants inherit the allocation's CPU mask by default. Set `cpus` on a variant to restrict the process with `taskset`. Queued variants can also set `worker_cpus`, `producer_cpu`, and `numa_node` for explicit thread affinity and requested memory binding. The runner checks start/end placement records and rejects inconsistent placement. Older unpinned runs have null worker/producer CPU IDs; job 7623193 records explicit IDs. The stock runtime reported by verbose `dbtest` is captured separately from the measurement duration and total wall time.
 
 Use the experiment directory printed by the runner to analyze the batch.
 
